@@ -1,0 +1,10 @@
+{
+ "before": {
+  "exp": 1798523443,
+  "iat": 1798523143,
+  "aud": "approval-api",
+  "sub": "bf28d085-0f80-5a27-97cb-97035c859c46",
+  "azp": "web-app",
+  "scope": "openid approvals"
+ }
+}

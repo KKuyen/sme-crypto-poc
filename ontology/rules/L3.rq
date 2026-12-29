@@ -1,0 +1,13 @@
+# name: Rò chéo tenant
+# topic21: R7
+# test: A3
+# likelihood: 4
+# impact: 5
+# fix: Gắn tenant vào truy vấn, RLS, tài khoản DB quyền tối thiểu
+PREFIX : <https://example.test/sme-sec#>
+SELECT DISTINCT ?target ?why WHERE {
+  ?ep :servedBy ?svc ; :readsFrom ?target .
+  ?svc :connectsAs ?role . ?role :evidence ?why .
+  FILTER NOT EXISTS { ?ep :enforces :TenantBinding }
+  FILTER NOT EXISTS { ?target :rowLevelSecurity true . ?role :bypassesRls false }
+}

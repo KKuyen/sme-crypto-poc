@@ -1,0 +1,11 @@
+# name: Quyền dùng khóa quá rộng
+# topic21: R6
+# test: A6
+# likelihood: 3
+# impact: 5
+# fix: Vault policy theo workload
+PREFIX : <https://example.test/sme-sec#>
+SELECT DISTINCT ?target ?why WHERE {
+  ?target :canDecrypt ?kek ; :evidence ?why . FILTER(CONTAINS(?why, "Vault"))
+  FILTER NOT EXISTS { ?target :needsDecrypt ?kek }
+}

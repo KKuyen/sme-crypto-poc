@@ -1,0 +1,5 @@
+kind,case,requests,alerts,rules,note
+lành tính,"40 vòng đọc/PII/webhook, 8 quy trình duyệt, 13.1 s",344,0,,mọi yêu cầu đều thành công
+sát ngưỡng,token hết hạn tự nhiên giữa phiên,1,1,R4,báo động giả theo thiết kế
+sát ngưỡng,người dùng bấm 5 liên kết cũ không còn quyền trong 1 phút,5,1,R1,báo động giả theo thiết kế
+sát ngưỡng,đối tác gửi lại đúng webhook cũ vì timeout phía họ,2,1,R2,báo động giả theo thiết kế

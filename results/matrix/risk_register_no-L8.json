@@ -1,0 +1,26 @@
+{
+ "mode": "no-L8",
+ "triples": 3220,
+ "risks": [
+  {
+   "rule": "L8",
+   "name": "Confused deputy",
+   "topic21": "R4",
+   "test": "A9",
+   "fix": "Token Exchange, aud/scope hẹp, claim act",
+   "likelihood": 3,
+   "impact": 5,
+   "score": 15,
+   "hits": [
+    {
+     "target": "deleg-approval-api",
+     "evidence": "TOKEN_EXCHANGE=False, CERT_BOUND_TOKEN=True"
+    }
+   ]
+  }
+ ],
+ "shacl": {
+  "conforms": true,
+  "violations": []
+ }
+}

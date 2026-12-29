@@ -1,0 +1,34 @@
+{
+ "mode": "no-L11-4-vault",
+ "triples": 3221,
+ "risks": [
+  {
+   "rule": "L11",
+   "name": "Xoay khóa / lỗi hạ tầng gây gián đoạn hoặc bypass",
+   "topic21": "R10",
+   "test": "A8, A12",
+   "fix": "keyVersion + rewrap, JWKS chồng lấn, tự gia hạn cert, fail-closed",
+   "likelihood": 3,
+   "impact": 4,
+   "score": 12,
+   "hits": [
+    {
+     "target": "get-file",
+     "evidence": "document-api GET /docs/{id}/file: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=True, FAIL_CLOSED_PII=False"
+    },
+    {
+     "target": "get-pii",
+     "evidence": "document-api GET /docs/{id}/pii: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=True, FAIL_CLOSED_PII=False"
+    },
+    {
+     "target": "put-file",
+     "evidence": "document-api PUT /docs/{id}/file: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=True, FAIL_CLOSED_PII=False"
+    }
+   ]
+  }
+ ],
+ "shacl": {
+  "conforms": true,
+  "violations": []
+ }
+}

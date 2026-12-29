@@ -1,0 +1,31 @@
+# Endpoint nào thực thi kiểm soát nào, và cờ nào bật nó. extract_abox.py KHÔNG tin file này một mình:
+# trạng thái cờ lấy từ biến môi trường của container đang chạy (docker inspect).
+endpoints:
+  - {id: list-docs,    service: document-api, op: GET /docs,                       kind: [list],               enforces: {TenantBinding: CHECK_TENANT, ObjectAuthZ: CHECK_OWNERSHIP, TokenCheck: VERIFY_JWT_BACKEND}}
+  - {id: get-doc,      service: document-api, op: "GET /docs/{id}",                kind: [byId],               enforces: {TenantBinding: CHECK_TENANT, ObjectAuthZ: CHECK_OWNERSHIP, TokenCheck: VERIFY_JWT_BACKEND}}
+  - {id: put-doc,      service: document-api, op: "PUT /docs/{id}",                kind: [byId],               enforces: {TenantBinding: CHECK_TENANT, ObjectAuthZ: CHECK_OWNERSHIP, TokenCheck: VERIFY_JWT_BACKEND}}
+  - {id: get-pii,      service: document-api, op: "GET /docs/{id}/pii",            kind: [byId, decrypts],     enforces: {TenantBinding: CHECK_TENANT, ObjectAuthZ: CHECK_OWNERSHIP, TokenCheck: VERIFY_JWT_BACKEND, FailClosed: FAIL_CLOSED_PII}}
+  - {id: new-doc,      service: document-api, op: POST /docs,                      kind: [list],               enforces: {TenantBinding: CHECK_TENANT, ObjectAuthZ: CHECK_OWNERSHIP, TokenCheck: VERIFY_JWT_BACKEND}}
+  - {id: del-doc,      service: document-api, op: "DELETE /docs/{id}",             kind: [byId],               enforces: {TenantBinding: CHECK_TENANT, ObjectAuthZ: CHECK_OWNERSHIP, TokenCheck: VERIFY_JWT_BACKEND}}
+  - {id: put-file,     service: document-api, op: "PUT /docs/{id}/file",           kind: [byId, decrypts],     enforces: {TenantBinding: CHECK_TENANT, ObjectAuthZ: CHECK_OWNERSHIP, TokenCheck: VERIFY_JWT_BACKEND, FailClosed: FAIL_CLOSED_PII}}
+  - {id: get-file,     service: document-api, op: "GET /docs/{id}/file",           kind: [byId, decrypts],     enforces: {TenantBinding: CHECK_TENANT, ObjectAuthZ: CHECK_OWNERSHIP, TokenCheck: VERIFY_JWT_BACKEND, FailClosed: FAIL_CLOSED_PII}}
+  - {id: doc-history,  service: document-api, op: "GET /docs/{id}/history",        kind: [byId],               enforces: {TenantBinding: CHECK_TENANT, ObjectAuthZ: CHECK_OWNERSHIP, TokenCheck: VERIFY_JWT_BACKEND}}
+  - {id: doc-meta,     service: document-api, op: "GET /internal/docs/{id}/meta",    kind: [byId],             enforces: {TenantBinding: CHECK_TENANT, ObjectAuthZ: CHECK_OWNERSHIP, TokenCheck: VERIFY_JWT_BACKEND}}
+  - {id: doc-state,    service: document-api, op: "PATCH /internal/docs/{id}/state", kind: [byId],             enforces: {TenantBinding: CHECK_TENANT, ObjectAuthZ: CHECK_OWNERSHIP, TokenCheck: VERIFY_JWT_BACKEND}}
+  - {id: approve,      service: approval-api, op: "POST /approvals/{id}/approve",  kind: [privileged],         enforces: {FunctionAuthZ: CHECK_FUNCTION_ROLE, TokenCheck: VERIFY_JWT_BACKEND}}
+  - {id: reject,       service: approval-api, op: "POST /approvals/{id}/reject",   kind: [privileged],         enforces: {FunctionAuthZ: CHECK_FUNCTION_ROLE, TokenCheck: VERIFY_JWT_BACKEND}}
+  - {id: reopen,       service: approval-api, op: "POST /approvals/{id}/reopen",   kind: [privileged, admin],  enforces: {FunctionAuthZ: CHECK_FUNCTION_ROLE, StepUp: REQUIRE_STEP_UP, TokenCheck: VERIFY_JWT_BACKEND}}
+  - {id: hook,         service: webhook-receiver, op: POST /webhooks/partner,      kind: [webhook],            enforces: {ReplayProtection: WEBHOOK_REPLAY_PROTECT}}
+channels:            # kênh nội bộ vượt ranh giới TB2, bên nhận phải đòi cert
+  - {from: kong, to: document-api, flag: MTLS_INTERNAL}
+  - {from: kong, to: approval-api, flag: MTLS_INTERNAL}
+  - {from: kong, to: webhook-receiver, flag: MTLS_INTERNAL}
+  - {from: approval-api, to: document-api, flag: MTLS_INTERNAL}
+  - {from: webhook-receiver, to: document-api, flag: MTLS_INTERNAL}
+delegations:
+  - {actor: approval-api, target: document-api, exchange: TOKEN_EXCHANGE, bound: CERT_BOUND_TOKEN}
+needs_decrypt: [document-api]          # workload có lý do nghiệp vụ để mở bọc KEK
+lifecycle:                             # quy trình xoay vòng phải an toàn (R10)
+  - {id: pii-kek,         class: KEK,          service: document-api, control: Versioning,  flag: KEY_VERSIONING}
+  - {id: jwt-signing-key, class: SigningKey,   service: edge-agent,   control: Overlap,     flag: JWKS_OVERLAP}
+  - {id: workload-cert,   class: WorkloadCert, service: document-api, control: AutoRenewal, flag: CERT_AUTO_RENEW}

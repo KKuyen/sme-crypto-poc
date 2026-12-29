@@ -1,0 +1,9 @@
+{
+ "mode": "mitigated",
+ "triples": 3227,
+ "risks": [],
+ "shacl": {
+  "conforms": true,
+  "violations": []
+ }
+}

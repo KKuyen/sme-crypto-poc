@@ -1,0 +1,26 @@
+{
+ "mode": "no-L3",
+ "triples": 3213,
+ "risks": [
+  {
+   "rule": "L3",
+   "name": "Rò chéo tenant",
+   "topic21": "R7",
+   "test": "A3",
+   "fix": "Gắn tenant vào truy vấn, RLS, tài khoản DB quyền tối thiểu",
+   "likelihood": 4,
+   "impact": 5,
+   "score": 20,
+   "hits": [
+    {
+     "target": "documents",
+     "evidence": "Document API nối DB bằng app_super, bypass RLS=True, bảng bật RLS=True"
+    }
+   ]
+  }
+ ],
+ "shacl": {
+  "conforms": true,
+  "violations": []
+ }
+}

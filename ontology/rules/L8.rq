@@ -1,0 +1,11 @@
+# name: Confused deputy
+# topic21: R4
+# test: A9
+# likelihood: 3
+# impact: 5
+# fix: Token Exchange, aud/scope hẹp, claim act
+PREFIX : <https://example.test/sme-sec#>
+SELECT DISTINCT ?target ?why WHERE {
+  ?target a :Delegation ; :usesToken ?t ; :evidence ?why .
+  FILTER NOT EXISTS { ?t a :ExchangedToken ; :exchangedFrom ?orig }
+}

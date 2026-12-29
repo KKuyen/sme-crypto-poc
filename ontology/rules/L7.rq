@@ -1,0 +1,11 @@
+# name: Log lộ token/PII
+# topic21: R6
+# test: A7
+# likelihood: 4
+# impact: 4
+# fix: Allow-list trường + che bí mật
+PREFIX : <https://example.test/sme-sec#>
+SELECT DISTINCT ?target ?why WHERE {
+  ?target :writesLog ?log ; :evidence ?why . FILTER(CONTAINS(?why, "LOG_REDACT"))
+  FILTER NOT EXISTS { ?target :enforces :Redaction }
+}

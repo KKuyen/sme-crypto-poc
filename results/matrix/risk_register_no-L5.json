@@ -1,0 +1,26 @@
+{
+ "mode": "no-L5",
+ "triples": 3223,
+ "risks": [
+  {
+   "rule": "L5",
+   "name": "Phát lại webhook",
+   "topic21": "R5",
+   "test": "A5",
+   "fix": "Timestamp ±300 s + nonce + idempotency",
+   "likelihood": 4,
+   "impact": 3,
+   "score": 12,
+   "hits": [
+    {
+     "target": "hook",
+     "evidence": "webhook-receiver POST /webhooks/partner: WEBHOOK_REPLAY_PROTECT=False"
+    }
+   ]
+  }
+ ],
+ "shacl": {
+  "conforms": true,
+  "violations": []
+ }
+}

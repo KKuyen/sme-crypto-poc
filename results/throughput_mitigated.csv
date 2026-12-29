@@ -1,0 +1,3 @@
+mode,vus,requests,rps,failed_rate,p50,p95,p99
+mitigated,16,11467,573.4,0,25.55,44.97,63.99
+mitigated,64,9911,495.6,0,117.2,211.23,290.89

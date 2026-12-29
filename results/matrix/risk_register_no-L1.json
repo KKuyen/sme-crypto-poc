@@ -1,0 +1,58 @@
+{
+ "mode": "no-L1",
+ "triples": 3213,
+ "risks": [
+  {
+   "rule": "L1",
+   "name": "BOLA",
+   "topic21": "R2",
+   "test": "A1",
+   "fix": "Kiểm chủ sở hữu + tenant ở API và OPA",
+   "likelihood": 4,
+   "impact": 5,
+   "score": 20,
+   "hits": [
+    {
+     "target": "del-doc",
+     "evidence": "document-api DELETE /docs/{id}: CHECK_TENANT=True, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=True"
+    },
+    {
+     "target": "doc-history",
+     "evidence": "document-api GET /docs/{id}/history: CHECK_TENANT=True, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=True"
+    },
+    {
+     "target": "doc-meta",
+     "evidence": "document-api GET /internal/docs/{id}/meta: CHECK_TENANT=True, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=True"
+    },
+    {
+     "target": "doc-state",
+     "evidence": "document-api PATCH /internal/docs/{id}/state: CHECK_TENANT=True, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=True"
+    },
+    {
+     "target": "get-doc",
+     "evidence": "document-api GET /docs/{id}: CHECK_TENANT=True, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=True"
+    },
+    {
+     "target": "get-file",
+     "evidence": "document-api GET /docs/{id}/file: CHECK_TENANT=True, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=True, FAIL_CLOSED_PII=True"
+    },
+    {
+     "target": "get-pii",
+     "evidence": "document-api GET /docs/{id}/pii: CHECK_TENANT=True, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=True, FAIL_CLOSED_PII=True"
+    },
+    {
+     "target": "put-doc",
+     "evidence": "document-api PUT /docs/{id}: CHECK_TENANT=True, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=True"
+    },
+    {
+     "target": "put-file",
+     "evidence": "document-api PUT /docs/{id}/file: CHECK_TENANT=True, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=True, FAIL_CLOSED_PII=True"
+    }
+   ]
+  }
+ ],
+ "shacl": {
+  "conforms": true,
+  "violations": []
+ }
+}

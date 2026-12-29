@@ -1,0 +1,313 @@
+name: sme-poc
+# Mạng: edge (biên TB1) · svc (dịch vụ TB2) · db, kms (dữ liệu và khóa TB3).
+# Chỉ Keycloak 8080, Kong 8000/8443 và dashboard 8088 mở ra máy host, đều gắn 127.0.0.1.
+
+x-flags: &flags
+  env_file:
+    - config/flags.${MODE:-mitigated}.env
+    - {path: config/override.env, required: false}   # ghi đè từng cờ cho ablation
+
+x-service: &service
+  image: sme-poc/service:1
+  build: {context: services, target: service}
+  init: true
+  read_only: true
+  tmpfs: ["/tmp:mode=1777"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+x-tools: &tools
+  image: sme-poc/tools:1
+  build: {context: services, target: tools}
+
+services:
+  bootstrap:
+    <<: *tools
+    command: python /repo/scripts/bootstrap.py
+    network_mode: none
+    volumes:
+      - ./scripts:/repo/scripts:ro
+      - pki:/pki
+      - ca-import:/ca-import
+      - vault-tls:/tls/vault
+      - pg-tls:/tls/postgres
+      - kc-tls:/tls/keycloak
+      - opa-tls:/tls/opa
+      - kong-tls:/tls/kong
+      - kong-conf:/kong
+      - vault-data:/vault-data
+      - vault-boot:/vault-boot
+      - logs:/logs
+
+  vault:
+    image: hashicorp/vault:2.2.3
+    entrypoint: ["/bin/sh", "/vault-conf/entrypoint.sh"]
+    user: "100:100"
+    depends_on: {bootstrap: {condition: service_completed_successfully}}
+    environment: {SKIP_SETCAP: "true"}
+    volumes:
+      - ./vault:/vault-conf:ro
+      - pki:/pki:ro
+      - vault-tls:/tls:ro
+      - vault-data:/vault-data
+      - vault-boot:/vault-boot
+      - logs:/logs
+    networks: [kms]
+    healthcheck:
+      test: ["CMD-SHELL", "VAULT_ADDR=https://127.0.0.1:8200 VAULT_TLS_SERVER_NAME=vault VAULT_CACERT=/pki/ca.pem vault status"]
+      interval: 2s
+      retries: 40
+
+  vault-init:
+    <<: [*tools, *flags]
+    command: python /repo/vault/init.py
+    depends_on: {vault: {condition: service_healthy}}
+    volumes:
+      - ./scripts:/repo/scripts:ro
+      - ./vault:/repo/vault:ro
+      - ./services:/repo/services:ro
+      - pki:/pki:ro
+      - ca-import:/ca-import
+      - vault-boot:/vault-boot:ro
+      - kc-tls:/tls/keycloak
+      - opa-tls:/tls/opa
+      - cred-document:/creds/document-api
+      - cred-approval:/creds/approval-api
+      - cred-webhook:/creds/webhook-receiver
+      - cred-edge:/creds/edge-agent
+    networks: [kms]
+
+  postgres:
+    image: postgres:17-alpine
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
+    depends_on: {bootstrap: {condition: service_completed_successfully}}
+    environment:
+      POSTGRES_DB: sme
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD}
+      DB_WEBHOOK_PASSWORD: ${DB_WEBHOOK_PASSWORD}
+      DB_SUPER_PASSWORD: ${DB_SUPER_PASSWORD}
+    volumes:
+      - ./postgres/entrypoint.sh:/entrypoint.sh:ro
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+      - pg-tls:/tls:ro
+      - pgdata:/var/lib/postgresql/data
+    networks: [db]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d sme"]
+      interval: 2s
+      retries: 40
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    command:
+      - start-dev
+      - --import-realm
+      - --hostname=http://localhost:8080
+      - --hostname-backchannel-dynamic=true
+      - --https-certificate-file=/tls/tls.pem
+      - --https-certificate-key-file=/tls/tls.key
+      - --https-certificates-reload-period=5m
+      - --https-client-auth=request
+      - --truststore-paths=/pki/ca.pem
+    depends_on: {vault-init: {condition: service_completed_successfully}}
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      JAVA_OPTS_KC_HEAP: -Xms256m -Xmx768m
+    ports: ["127.0.0.1:8080:8080"]
+    volumes:
+      - ./keycloak/realm-sme.json:/opt/keycloak/data/import/realm-sme.json:ro
+      - kc-tls:/tls:ro
+      - pki:/pki:ro
+    networks: [edge, svc]
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /realms/sme HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q 200"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+
+  configure:
+    <<: [*tools, *flags]
+    command: python /repo/scripts/configure.py
+    depends_on:
+      postgres: {condition: service_healthy}
+      vault-init: {condition: service_completed_successfully}
+      keycloak: {condition: service_healthy}
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+    volumes:
+      - ./scripts:/repo/scripts:ro
+      - ./services:/repo/services:ro
+      - ./keycloak:/repo/keycloak:ro
+      - pki:/pki:ro
+      - vault-boot:/vault-boot:ro
+    networks: [svc, db, kms]
+
+  opa:
+    image: openpolicyagent/opa:1.23.3-static
+    user: "10001:10001"
+    command:
+      - run
+      - --server
+      - --addr=0.0.0.0:8181
+      - --tls-cert-file=/tls/tls.pem
+      - --tls-private-key-file=/tls/tls.key
+      - --tls-cert-refresh-period=5m
+      - --tls-ca-cert-file=/pki/ca.pem
+      - --authentication=tls
+      - --authorization=basic
+      - --log-level=error
+      - /policies
+    depends_on: {vault-init: {condition: service_completed_successfully}}
+    volumes:
+      - ./opa/policies:/policies:ro
+      - opa-tls:/tls:ro
+      - pki:/pki:ro
+    networks: [svc]
+    restart: unless-stopped
+
+  edge-agent:
+    <<: [*service, *flags]
+    command: python -m edge_agent.main
+    depends_on:
+      vault-init: {condition: service_completed_successfully}
+      keycloak: {condition: service_healthy}
+    environment: {MODE: "${MODE:-mitigated}"}
+    volumes:
+      - ./kong:/templates:ro
+      - pki:/pki:ro
+      - cred-edge:/creds:ro
+      - kong-conf:/kong
+      - kong-tls:/tls/kong
+      - kc-tls:/tls/keycloak
+      - opa-tls:/tls/opa
+    networks: [svc, kms]
+    healthcheck: {test: ["CMD", "python", "-m", "edge_agent.main", "check"], interval: 2s, timeout: 5s, retries: 40}
+
+  kong:
+    <<: *flags
+    image: kong:3.9.5
+    entrypoint: ["/bin/sh", "/entrypoint-poc.sh"]
+    depends_on: {edge-agent: {condition: service_healthy}}
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /kong/kong.yml
+      KONG_ADMIN_LISTEN: "off"          # không mở Admin API; đổi cấu hình bằng file + reload
+      KONG_ADMIN_GUI_LISTEN: "off"
+      KONG_PROXY_LISTEN: 0.0.0.0:8000 reuseport, 0.0.0.0:8443 ssl reuseport
+      KONG_SSL_CIPHER_SUITE: modern     # chỉ TLS 1.3
+      KONG_SSL_CERT: /tls/tls.pem
+      KONG_SSL_CERT_KEY: /tls/tls.key
+      KONG_NGINX_WORKER_PROCESSES: "2"
+      KONG_UNTRUSTED_LUA: sandbox
+      KONG_ANONYMOUS_REPORTS: "off"
+      KONG_PROXY_ACCESS_LOG: "off"
+    ports: ["127.0.0.1:8000:8000", "127.0.0.1:8443:8443"]
+    volumes:
+      - ./kong/entrypoint.sh:/entrypoint-poc.sh:ro
+      - kong-conf:/kong:ro
+      - kong-tls:/tls:ro
+      - logs:/logs
+    networks: [edge, svc]
+    healthcheck: {test: ["CMD", "kong", "health"], interval: 3s, timeout: 5s, retries: 30}
+    restart: unless-stopped
+
+  document-api:
+    <<: [*service, *flags]
+    command: python -m common.serve document_api.main document-api 8001
+    depends_on: {configure: {condition: service_completed_successfully}}
+    environment:
+      ALLOWED_CALLERS: kong,approval-api,webhook-receiver
+      DB_DSN_RLS: host=postgres dbname=sme user=app_rls password=${DB_APP_PASSWORD} sslmode=verify-full sslrootcert=/pki/ca.pem
+      DB_DSN_SUPER: host=postgres dbname=sme user=app_super password=${DB_SUPER_PASSWORD} sslmode=disable
+    volumes: ["pki:/pki:ro", "cred-document:/creds:ro", "logs:/logs"]
+    networks: [svc, db, kms]
+    healthcheck: &tcp
+      test: ["CMD", "python", "-c", "import socket,os;socket.create_connection(('127.0.0.1',int(os.environ.get('PORT','8001'))),2)"]
+      interval: 2s
+      retries: 40
+
+  approval-api:
+    <<: [*service, *flags]
+    command: python -m common.serve approval_api.main approval-api 8002
+    depends_on: {configure: {condition: service_completed_successfully}}
+    environment: {ALLOWED_CALLERS: kong, PORT: "8002"}
+    volumes: ["pki:/pki:ro", "cred-approval:/creds:ro", "logs:/logs"]
+    networks: [svc, kms]
+    healthcheck: *tcp
+
+  webhook-receiver:
+    <<: [*service, *flags]
+    command: python -m common.serve webhook_receiver.main webhook-receiver 8003
+    depends_on: {configure: {condition: service_completed_successfully}}
+    environment:
+      ALLOWED_CALLERS: kong
+      PORT: "8003"
+      DB_DSN: host=postgres dbname=sme user=webhook_app password=${DB_WEBHOOK_PASSWORD} sslmode=verify-full sslrootcert=/pki/ca.pem
+    volumes: ["pki:/pki:ro", "cred-webhook:/creds:ro", "logs:/logs"]
+    networks: [svc, db, kms]
+    healthcheck: *tcp
+
+  portal:               # ứng dụng quản lý tài liệu; giữ token ở phía máy chủ
+    <<: *service
+    command: python -m portal.main
+    depends_on: {keycloak: {condition: service_healthy}}
+    ports: ["127.0.0.1:8090:8090"]
+    volumes: ["pki:/pki:ro"]
+    networks: [edge]
+    environment: {PORT: "8090"}
+    healthcheck: *tcp
+
+  alerter:
+    <<: *service
+    command: python alerter.py
+    depends_on: {bootstrap: {condition: service_completed_successfully}}
+    network_mode: none
+    volumes: ["logs:/logs"]
+
+  # --- Ngoài stack: test, ontology, dashboard. Có docker.sock nên chỉ dùng trong lab. ---
+  tools: &toolbox
+    <<: *tools
+    profiles: [tools]
+    command: python --version
+    init: true
+    working_dir: ${PWD}
+    environment:
+      PWD: ${PWD}
+      PYTHONPATH: ${PWD}/scripts:${PWD}/tests:${PWD}/services:${PWD}/keycloak
+      COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-sme-poc}
+      LAB_PASSWORD: ${LAB_PASSWORD:-}
+      LAB_TOTP_SECRET: ${LAB_TOTP_SECRET:-}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+    volumes:
+      - ${PWD}:${PWD}
+      - /var/run/docker.sock:/var/run/docker.sock
+      - pki:/pki:ro
+      - vault-boot:/vault-boot:ro
+      - kong-conf:/kong:ro
+      - logs:/logs
+    networks: [edge, svc, db, kms]
+
+  dashboard:
+    <<: *toolbox
+    command: python dashboard/app.py
+    ports: ["127.0.0.1:8088:8088"]
+    restart: unless-stopped
+
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: [tools]
+    working_dir: /bench
+    volumes: ["./bench:/bench:ro"]
+    networks: [edge]
+
+networks: {edge: {}, svc: {}, db: {internal: true}, kms: {internal: true}}
+
+volumes:
+  {pki: {}, ca-import: {}, vault-tls: {}, pg-tls: {}, kc-tls: {}, opa-tls: {}, kong-tls: {}, kong-conf: {},
+   vault-data: {}, vault-boot: {}, pgdata: {}, logs: {},
+   cred-document: {}, cred-approval: {}, cred-webhook: {}, cred-edge: {}}

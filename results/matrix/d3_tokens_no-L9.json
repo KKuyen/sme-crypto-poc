@@ -1,0 +1,24 @@
+{
+ "before": {
+  "exp": 1798470608,
+  "iat": 1798470308,
+  "aud": "approval-api",
+  "sub": "bf28d085-0f80-5a27-97cb-97035c859c46",
+  "azp": "web-app",
+  "scope": "openid approvals"
+ },
+ "after": {
+  "exp": 1798470436,
+  "iat": 1798470316,
+  "aud": "document-api",
+  "sub": "bf28d085-0f80-5a27-97cb-97035c859c46",
+  "azp": "approval-api",
+  "cnf": {
+   "x5t#S256": "VypVfldbSv3hl4eBEdwPEiNVmEsndhVPGlsj5r2D4hI"
+  },
+  "scope": "doc:update-state",
+  "act": {
+   "sub": "approval-api"
+  }
+ }
+}

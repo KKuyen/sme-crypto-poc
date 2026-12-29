@@ -1,0 +1,26 @@
+{
+ "mode": "no-L10",
+ "triples": 3223,
+ "risks": [
+  {
+   "rule": "L10",
+   "name": "Token bị lộ phát lại được",
+   "topic21": "R3",
+   "test": "A11",
+   "fix": "Token gắn chứng thư (cnf.x5t#S256)",
+   "likelihood": 3,
+   "impact": 5,
+   "score": 15,
+   "hits": [
+    {
+     "target": "deleg-approval-api",
+     "evidence": "TOKEN_EXCHANGE=True, CERT_BOUND_TOKEN=False"
+    }
+   ]
+  }
+ ],
+ "shacl": {
+  "conforms": true,
+  "violations": []
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "baseline+mitigated": {
+  "TP": 11,
+  "FP": 0,
+  "FN": 0,
+  "TN": 11,
+  "precision": 1.0,
+  "recall": 1.0
+ },
+ "leave-one-out": {
+  "TP": 14,
+  "FP": 1,
+  "FN": 1,
+  "TN": 138,
+  "precision": 0.933,
+  "recall": 0.933
+ },
+ "all": {
+  "TP": 25,
+  "FP": 1,
+  "FN": 1,
+  "TN": 149,
+  "precision": 0.962,
+  "recall": 0.962
+ },
+ "mismatches": [
+  {
+   "config": "no-L4",
+   "rule": "L8",
+   "predicted": false,
+   "attack_succeeded": true,
+   "cell": "FN",
+   "cases": "A9: Approval API chuyển nguyên token người dùng"
+  },
+  {
+   "config": "no-L8",
+   "rule": "L8",
+   "predicted": true,
+   "attack_succeeded": false,
+   "cell": "FP",
+   "cases": ""
+  }
+ ],
+ "broken_functions": {
+  "no-L8": [
+   "A2: admin đã step-up, acr=mfa (đối chứng)",
+   "A9: duyệt hợp lệ, audit có actor"
+  ]
+ }
+}

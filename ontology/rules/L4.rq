@@ -1,0 +1,12 @@
+# name: Token không được kiểm đủ
+# topic21: R1
+# test: A4
+# likelihood: 4
+# impact: 5
+# fix: Backend kiểm chữ ký, iss, aud, exp, allow-list alg
+PREFIX : <https://example.test/sme-sec#>
+SELECT DISTINCT ?target ?why WHERE {
+  ?target a :Endpoint ; :evidence ?why .
+  FILTER NOT EXISTS { ?target a :WebhookEndpoint }
+  FILTER NOT EXISTS { ?target :enforces :TokenCheck }
+}

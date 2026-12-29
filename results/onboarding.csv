@@ -1,0 +1,4 @@
+task,command,runs,median_s,max_s,manual_steps
+người dùng,make add-user,5,0.42,0.45,1: chuyển mật khẩu tạm cho người dùng (đổi ở lần đăng nhập đầu)
+client (ứng dụng),make add-client,5,0.41,0.47,1: khai client_id và redirect URI trong ứng dụng
+"workload (dịch vụ), phần Vault",make add-service,5,0.29,0.32,"4: vault/init.py, docker-compose.yml, ALLOWED_CALLERS bên nhận, controls.yaml; rồi make up"

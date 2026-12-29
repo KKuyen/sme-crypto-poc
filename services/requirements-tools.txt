@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest==9.0.2
+rdflib==7.5.0
+pyshacl==0.31.0

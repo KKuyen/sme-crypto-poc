@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PoC NT2205 – Valid Token ≠ Authorized Action</title>
+<style>
+:root{--page:#f9f9f9;--card:#fff;--ink:#191919;--mute:#666;--line:#e7e7e7;--base:#c2c2c2;--s1:#257de0;--s2:#f47230;--good:#006c10;--goodbg:#e4f4e6;--bad:#b32627;--badbg:#fbe6e6;--focus:#257de0}
+@media(prefers-color-scheme:dark){:root{--page:#0b0b0b;--card:#191919;--ink:#efefef;--mute:#9c9c9c;--line:#303030;--base:#474747;--s1:#338ced;--s2:#e76624;--good:#53c556;--goodbg:#12301a;--bad:#ff8a8a;--badbg:#3a1717;--focus:#338ced;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1320px;margin:auto;padding:20px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font-size:24px;margin:0;letter-spacing:-.01em}h2{font-size:17px;margin:0 0 4px}p{margin:0}.mute{color:var(--mute);font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}.col{display:grid;gap:16px;align-content:start;min-width:0}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--base);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ink)}button:disabled{opacity:.5;cursor:default}button:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--page);border-color:var(--ink)}.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:14px}th{text-align:left;font-weight:600;color:var(--mute);font-size:13px}
+td,th{padding:7px 8px 7px 0;border-top:1px solid var(--line);vertical-align:top}thead th{border-top:0}.wrap{overflow-x:auto}
+.v{display:inline-block;padding:1px 8px;border-radius:4px;font-weight:600;font-size:13px;white-space:nowrap}
+.good{color:var(--good);background:var(--goodbg)}.bad{color:var(--bad);background:var(--badbg)}.none{color:var(--mute)}
+code,pre{font:12.5px/1.5 ui-monospace,Menlo,monospace}pre{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto}
+details summary{cursor:pointer}.cases{margin:6px 0 2px;padding:0;list-style:none;display:grid;gap:6px}.cases li{overflow-wrap:anywhere}
+.cid{border:0;padding:0;text-decoration:underline;color:var(--s1);font-size:13px;background:none}
+.b{display:grid;grid-template-columns:44px 1fr 74px;gap:8px;align-items:center;font-size:13px;margin-top:2px}.b i{display:block;height:12px;border-radius:0 4px 4px 0;min-width:2px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 5px 0 12px}.num{font-variant-numeric:tabular-nums;text-align:right}
+#job{min-height:22px}
+</style></head><body><main>
+<header><div><h1>Token hợp lệ ≠ hành động được phép</h1><p class="mute">PoC NT2205, Topic 21. Dữ liệu tổng hợp, chỉ dùng trong lab.</p></div>
+<div class="bar"><span class="mute">Chế độ đang chạy</span><button data-mode="baseline">baseline</button><button data-mode="mitigated">mitigated</button><button id="all">Chạy hết A1–A13</button></div></header>
+<p id="job" class="mute" role="status" aria-live="polite"></p><details id="logbox"><summary class="mute">Nhật ký lệnh</summary><pre id="log"></pre></details>
+<div class="grid" style="margin-top:12px"><div class="col">
+<section><h2>Kết quả tấn công</h2><p class="mute">Mỗi ô là lần chạy gần nhất ở chế độ đó. Mở một dòng để xem từng ca và mở audit.</p><div class="wrap"><table><thead><tr><th>Test</th><th>baseline</th><th>mitigated</th><th></th></tr></thead><tbody id="tests"></tbody></table></div></section>
+<section><h2>Số liệu</h2><div id="metrics"></div></section></div>
+<div class="col"><section><h2>Sổ rủi ro của ontology</h2><div id="risks"></div></section>
+<section><h2>Luồng thật bằng trình duyệt</h2><p class="mute">OIDC + PKCE qua Keycloak. Mật khẩu lab: chạy <code>make lab-creds</code></p>
+<div class="bar" style="margin-top:8px"><button data-login="docs">Đăng nhập đọc tài liệu</button><button data-login="approvals">Đăng nhập để duyệt</button><button data-login="mfa">Step-up MFA</button><button id="logout">Đăng xuất</button></div>
+<div id="me"></div><div class="bar" id="acts" style="margin-top:8px" hidden><button data-call="GET /docs/1">Đọc doc 1 (alice)</button><button data-call="GET /docs/1/pii">Đọc PII doc 1</button><button data-call="GET /docs/5">Đọc doc 5 (tenant B)</button><button data-call="POST /approvals/2/approve">Duyệt doc 2</button><button data-call="POST /approvals/3/reopen">Mở lại doc 3 (admin)</button></div><pre id="out"></pre></section>
+<section><h2>Audit log</h2><p class="mute" id="audh">40 dòng mới nhất. Bấm mã tương quan ở một ca test để lọc.</p><div class="bar" style="margin-top:8px"><button id="aud">Tải dòng mới nhất</button></div><pre id="audit"></pre></section></div></div>
+</main><script>
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const NAMES={A1:'Đọc tài liệu người khác (BOLA)',A2:'Vượt vai trò, thiếu step-up',A3:'Vượt tenant',A4:'Token hỏng hoặc giả',A5:'Phát lại webhook',A6:'Mở bọc DEK trái phép',A7:'Bí mật trong log',A8:'Xoay KEK',A9:'Confused deputy',A10:'Container lạ gọi API nội bộ',A11:'Phát lại token bị lộ',A12:'Tiêm lỗi và xoay khóa',A13:'Spam, dò mật khẩu'};
+let S=null,last='',open=new Set();
+const post=async u=>{const r=await fetch(u,{method:'POST',headers:{'X-Poc':'1'}});if(!r.ok)$('#job').textContent=(await r.json()).error;tick()};
+const cell=rs=>{const a=rs.filter(r=>r.kind!=='control');if(!a.length)return'<span class="none">chưa chạy</span>';const b=a.filter(r=>r.secure!=='True').length;return b?`<span class="v bad">✕ Lọt ${b}/${a.length}</span>`:`<span class="v good">✓ Đạt ${a.length}/${a.length}</span>`};
+function draw(){const s=S,busy=!!s.job.name;
+ document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('on',b.dataset.mode===s.mode);b.setAttribute('aria-pressed',b.dataset.mode===s.mode);b.disabled=busy});$('#all').disabled=busy;
+ $('#job').textContent=busy?`Đang chạy: ${s.job.name} (${s.job.seconds} s)`:s.job.ok===false?'Lần chạy cuối có lỗi, xem nhật ký lệnh.':s.overrides.length?'Cờ ghi đè: '+s.overrides.join(' '):'';$('#log').textContent=s.job.log.join('\n');
+ const key=JSON.stringify([s.attacks,s.risks,s.rq1,s.bench,s.ablation,s.cost,s.mode,busy]);if(key===last)return;last=key;
+ $('#tests').innerHTML=Object.keys(NAMES).map(t=>{const b=s.attacks.baseline.filter(r=>r.test===t),m=s.attacks.mitigated.filter(r=>r.test===t),cs=[...new Set([...b,...m].map(r=>r.case))];
+  const one=(r,n)=>r?`<div>${n}: <span class="${r.secure==='True'?'good':'bad'}">${r.secure==='True'?'✓':'✕'} ${E(r.actual)}</span> ${r.status_code?`<code>${E(r.status_code)}</code>`:''} ${r.mttd_s?`MTTD ${E(r.mttd_s)} s `:''}${r.mttr_s?`MTTR ${E(r.mttr_s)} s `:''}${r.correlation_id?`<button class="cid" data-cid="${E(r.correlation_id)}">audit</button>`:''}</div>`:'';
+  return`<tr><td><details data-t="${t}" ${open.has(t)?'open':''}><summary><b>${t}</b> ${NAMES[t]}</summary><ul class="cases">${cs.map(c=>`<li><b>${E(c)}</b>${one(b.find(r=>r.case===c),'baseline')}${one(m.find(r=>r.case===c),'mitigated')}</li>`).join('')}</ul></details></td><td>${cell(b)}</td><td>${cell(m)}</td><td><button data-run="${t}" ${busy?'disabled':''} aria-label="Chạy ${t}">Chạy</button></td></tr>`}).join('');
+ document.querySelectorAll('[data-t]').forEach(d=>d.ontoggle=()=>d.open?open.add(d.dataset.t):open.delete(d.dataset.t));
+ const r=s.risks[s.mode],q=s.rq1;$('#risks').innerHTML=(!r?'<p class="mute">Chưa trích cấu hình. Chạy make ontology.</p>':r.risks.length?`<p class="mute">Trích từ cấu hình ${E(s.mode)}: ${r.risks.length} luật khớp.</p><div class="wrap"><table><thead><tr><th>Luật</th><th>Rủi ro</th><th>Test</th><th class="num">Điểm</th></tr></thead><tbody>${r.risks.map(x=>`<tr><td><b>${x.rule}</b></td><td><details><summary>${E(x.name)}</summary><p class="mute">Khắc phục: ${E(x.fix)}</p><pre>${E(x.hits.map(h=>h.target+' ← '+h.evidence).join('\n'))}</pre></details></td><td>${E(x.test)}</td><td class="num">${x.score}</td></tr>`).join('')}</tbody></table></div>`:`<p><span class="v good">✓ Không luật nào khớp</span></p><p class="mute">${r.triples} bộ ba trích từ cấu hình ${E(s.mode)}. SHACL: ${r.shacl.conforms?'đạt':'vi phạm'}.</p>`)+(q?`<p class="mute" style="margin-top:10px">Khớp với tấn công thật khi tắt từng nhóm kiểm soát: precision ${q['leave-one-out'].precision??'–'}, recall ${q['leave-one-out'].recall??'–'} (FP ${q['leave-one-out'].FP}, FN ${q['leave-one-out'].FN}).</p>`:'');
+ const med=a=>{a=a.map(Number).sort((x,y)=>x-y);return a[a.length>>1]};
+ const bars=(title,rowsets)=>{const mx=Math.max(...rowsets.flatMap(x=>['p50','p95','p99'].map(p=>med(x.rows.map(r=>r[p])))));return`<h3 style="font-size:14px;margin:14px 0 2px">${title}</h3><p class="mute key">${rowsets.map((x,i)=>`<i style="background:var(--s${i+1})"></i>${E(x.name)}`).join('')}</p>`+['p50','p95','p99'].map(p=>`<div style="margin-top:6px">${rowsets.map((x,i)=>{const v=med(x.rows.map(r=>r[p]));return`<div class="b" title="${E(x.name)} ${p}: ${v} ms (trung vị ${x.rows.length} lần)"><span class="mute">${i?'':p}</span><i style="width:${v/mx*100}%;background:var(--s${i+1})"></i><span class="num">${v.toFixed(1)} ms</span></div>`}).join('')}</div>`).join('')};
+ let h='';const by=(k,v,src)=>src.filter(r=>r[k]===v);if(s.bench.length){const x=['baseline','mitigated'].map(n=>({name:n,rows:by('mode',n,s.bench)})).filter(x=>x.rows.length);h+=bars('Độ trễ qua Kong, 80% đọc / 20% ghi',x)}
+ if(s.ablation.length){for(const[k,t]of[['token','Token bearer và token gắn chứng thư'],['dek','DEK: cache và hỏi Vault mỗi lần']]){const a=by('ablation',k,s.ablation),v=[...new Set(a.map(r=>r.variant))];h+=bars(t,v.map(n=>({name:n+(k==='token'?` (phát lại: ${by('variant',n,a)[0].replay_status})`:''),rows:by('variant',n,a)})))}}
+ if((s.throughput||[]).length){const t=m=>(s.throughput.find(r=>r.mode===m&&r.vus==='16')||{}).rps;h+=`<p class="mute" style="margin-top:12px">Thông lượng vòng kín 16 VU (tắt giới hạn tốc độ): baseline ${E(t('baseline')??'–')} req/s, mitigated ${E(t('mitigated')??'–')} req/s.</p>`}
+ if(s.cost)h+=`<p class="mute" style="margin-top:12px">P1 managed: khoảng ${s.cost.cost_per_10k_requests.total_usd} USD / 10 000 request (chỉ phần theo lượt gọi). Complexity: baseline ${s.cost.complexity.baseline.score}, mitigated ${s.cost.complexity.mitigated.score}.</p>`;
+ $('#metrics').innerHTML=h||'<p class="mute">Chưa có số đo. Chạy make bench.</p>'}
+async function tick(){try{S=await(await fetch('/api/state')).json();draw()}catch{$('#job').textContent='Mất kết nối tới dashboard.'}}
+async function audit(cid=''){$('#audh').textContent=cid?'Lọc theo '+cid:'40 dòng mới nhất.';const a=await(await fetch('/api/audit?cid='+encodeURIComponent(cid))).json();$('#audit').textContent=a.map(e=>[e.ts.slice(11,23),e.service||e.rule,e.decision||e.rule||'',e.status||'',e.action||'',e.reason||'',e.actor?'act='+e.actor:'',e.policy_version?'policy='+e.policy_version:'',e.key_version?'key='+e.key_version:''].filter(Boolean).join('  ')).join('\n')||'Không có dòng nào.'}
+document.onclick=e=>{const d=e.target.dataset||{};if(d.mode)post('/api/mode/'+d.mode);if(d.run)post('/api/run/'+d.run);if(d.cid)audit(d.cid);if(d.login)login(d.login);if(d.call)callApi(d.call)};
+$('#all').onclick=()=>post('/api/run/all');$('#aud').onclick=()=>audit();
+// --- OIDC Authorization Code + PKCE S256 ---
+const KC='http://localhost:8080/realms/sme/protocol/openid-connect',CB='http://localhost:8088/callback',b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+let tok=null,idt=sessionStorage.idt;
+async function login(k){const v=b64(crypto.getRandomValues(new Uint8Array(48))),st=b64(crypto.getRandomValues(new Uint8Array(12)));sessionStorage.v=v;sessionStorage.st=st;
+ const p=new URLSearchParams({client_id:'web-app',response_type:'code',redirect_uri:CB,scope:'openid '+(k==='docs'?'docs':'approvals'),state:st,code_challenge_method:'S256',code_challenge:b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))});if(k==='mfa')p.set('acr_values','mfa');location.href=KC+'/auth?'+p}
+async function callback(){const p=new URLSearchParams(location.search);history.replaceState(null,'','/');if(!p.get('code')){if(p.get('error'))$('#out').textContent=p.get('error_description')||p.get('error');return}
+ if(p.get('state')!==sessionStorage.st){$('#out').textContent='state không khớp, bỏ qua phản hồi.';return}
+ const r=await fetch(KC+'/token',{method:'POST',body:new URLSearchParams({grant_type:'authorization_code',client_id:'web-app',code:p.get('code'),redirect_uri:CB,code_verifier:sessionStorage.v})});const j=await r.json();delete sessionStorage.v;delete sessionStorage.st;
+ if(!r.ok){$('#out').textContent=j.error_description;return}tok=j.access_token;idt=sessionStorage.idt=j.id_token;
+ const c=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0))));$('#me').innerHTML='<pre>'+E(JSON.stringify({user:c.preferred_username,tenant_id:c.tenant_id,roles:c.roles,aud:c.aud,scope:c.scope,acr:c.acr,het_han_sau_giay:c.exp-c.iat},null,1))+'</pre>';$('#acts').hidden=false}
+async function callApi(x){const[m,u]=x.split(' ');const r=await fetch('/kong'+u,{method:m,headers:{Authorization:'Bearer '+tok,'X-Poc':'1'}});const cid=r.headers.get('x-correlation-id');$('#out').textContent=`${x} → ${r.status}\n${await r.text()}`;if(cid)setTimeout(()=>audit(cid),200)}
+$('#logout').onclick=()=>{sessionStorage.clear();location.href=idt?KC+'/logout?'+new URLSearchParams({id_token_hint:idt,post_logout_redirect_uri:CB}):'/'};
+if(location.pathname==='/callback')callback();tick();setInterval(tick,1500);
+</script></body></html>

@@ -1,0 +1,30 @@
+{
+ "mode": "no-L6",
+ "triples": 3228,
+ "risks": [
+  {
+   "rule": "L6",
+   "name": "Quyền dùng khóa quá rộng",
+   "topic21": "R6",
+   "test": "A6",
+   "fix": "Vault policy theo workload",
+   "likelihood": 3,
+   "impact": 5,
+   "score": 15,
+   "hits": [
+    {
+     "target": "approval-api",
+     "evidence": "Vault capabilities-self transit/decrypt/pii-kek = ['root']"
+    },
+    {
+     "target": "webhook-receiver",
+     "evidence": "Vault capabilities-self transit/decrypt/pii-kek = ['root']"
+    }
+   ]
+  }
+ ],
+ "shacl": {
+  "conforms": true,
+  "violations": []
+ }
+}

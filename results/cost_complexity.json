@@ -1,0 +1,85 @@
+{
+ "cost_per_10k_requests": {
+  "api_gateway": 0.01,
+  "kms_decrypt": 0.003,
+  "token_exchange_as_m2m": 1.125,
+  "total_usd": 1.138,
+  "fixed_kms_key_usd_month": 1.0
+ },
+ "assumptions": {
+  "pii_ratio": 0.1,
+  "approval_ratio": 0.05
+ },
+ "prices": {
+  "api_gateway_http_per_million": 1.0,
+  "kms_per_10k": 0.03,
+  "kms_key_month": 1.0,
+  "cognito_m2m_token": 0.00225
+ },
+ "sources": [
+  "https://aws.amazon.com/api-gateway/pricing/",
+  "https://aws.amazon.com/kms/pricing/",
+  "https://aws.amazon.com/cognito/pricing/"
+ ],
+ "complexity": {
+  "baseline": {
+   "score": 10,
+   "items": {
+    "module tự vận hành": [
+     "Keycloak",
+     "Kong",
+     "PostgreSQL",
+     "Vault"
+    ],
+    "loại secret/khóa": [
+     "root token dùng chung",
+     "mật khẩu DB",
+     "khóa ký JWT",
+     "KEK/DEK",
+     "khóa HMAC webhook"
+    ],
+    "kho policy": [],
+    "điểm có thể gián đoạn khi xoay": [
+     "KEK"
+    ]
+   }
+  },
+  "mitigated": {
+   "score": 24,
+   "items": {
+    "module tự vận hành": [
+     "Keycloak",
+     "Kong",
+     "PostgreSQL",
+     "Vault",
+     "OPA",
+     "edge-agent",
+     "alerter"
+    ],
+    "loại secret/khóa": [
+     "AppRole từng workload",
+     "mật khẩu DB",
+     "khóa ký JWT",
+     "KEK/DEK",
+     "khóa HMAC webhook",
+     "CA nội bộ",
+     "cert workload 24 h",
+     "unseal key"
+    ],
+    "kho policy": [
+     "Rego",
+     "Vault policy",
+     "RLS",
+     "kong.yml",
+     "Keycloak realm"
+    ],
+    "điểm có thể gián đoạn khi xoay": [
+     "KEK",
+     "khóa ký JWT",
+     "cert workload",
+     "secret_id AppRole"
+    ]
+   }
+  }
+ }
+}

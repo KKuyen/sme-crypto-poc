@@ -1,0 +1,11 @@
+# name: Phát lại webhook
+# topic21: R5
+# test: A5
+# likelihood: 4
+# impact: 3
+# fix: Timestamp ±300 s + nonce + idempotency
+PREFIX : <https://example.test/sme-sec#>
+SELECT DISTINCT ?target ?why WHERE {
+  ?target a :WebhookEndpoint ; :evidence ?why .
+  FILTER NOT EXISTS { ?target :enforces :ReplayProtection }
+}

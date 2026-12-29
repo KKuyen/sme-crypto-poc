@@ -1,0 +1,4 @@
+mode,run,requests,rps,failed_rate,p50,p95,p99
+baseline,run1,3600,60.0,0,2.36,5.41,6.9
+baseline,run2,3601,60.0,0,2.35,5.46,7.05
+baseline,run3,3601,60.0,0,2.44,5.68,7.38

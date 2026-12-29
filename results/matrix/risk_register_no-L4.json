@@ -1,0 +1,80 @@
+{
+ "mode": "no-L4",
+ "triples": 3205,
+ "risks": [
+  {
+   "rule": "L4",
+   "name": "Token không được kiểm đủ",
+   "topic21": "R1",
+   "test": "A4",
+   "fix": "Backend kiểm chữ ký, iss, aud, exp, allow-list alg",
+   "likelihood": 4,
+   "impact": 5,
+   "score": 20,
+   "hits": [
+    {
+     "target": "approve",
+     "evidence": "approval-api POST /approvals/{id}/approve: CHECK_FUNCTION_ROLE=True, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "del-doc",
+     "evidence": "document-api DELETE /docs/{id}: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "doc-history",
+     "evidence": "document-api GET /docs/{id}/history: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "doc-meta",
+     "evidence": "document-api GET /internal/docs/{id}/meta: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "doc-state",
+     "evidence": "document-api PATCH /internal/docs/{id}/state: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "get-doc",
+     "evidence": "document-api GET /docs/{id}: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "get-file",
+     "evidence": "document-api GET /docs/{id}/file: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=False, FAIL_CLOSED_PII=True"
+    },
+    {
+     "target": "get-pii",
+     "evidence": "document-api GET /docs/{id}/pii: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=False, FAIL_CLOSED_PII=True"
+    },
+    {
+     "target": "list-docs",
+     "evidence": "document-api GET /docs: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "new-doc",
+     "evidence": "document-api POST /docs: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "put-doc",
+     "evidence": "document-api PUT /docs/{id}: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "put-file",
+     "evidence": "document-api PUT /docs/{id}/file: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=False, FAIL_CLOSED_PII=True"
+    },
+    {
+     "target": "reject",
+     "evidence": "approval-api POST /approvals/{id}/reject: CHECK_FUNCTION_ROLE=True, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "reopen",
+     "evidence": "approval-api POST /approvals/{id}/reopen: CHECK_FUNCTION_ROLE=True, REQUIRE_STEP_UP=True, VERIFY_JWT_BACKEND=False"
+    }
+   ]
+  }
+ ],
+ "shacl": {
+  "conforms": false,
+  "violations": [
+   "Nơi kiểm token phải có allow-list thuật toán, không chứa none"
+  ]
+ }
+}

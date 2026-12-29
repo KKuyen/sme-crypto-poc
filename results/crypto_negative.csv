@@ -1,0 +1,15 @@
+id,case,expected,observed,passed
+C1,sửa 1 bit bản mã,"từ chối, không trả bản rõ",500 Không giải mã được: InvalidTag,True
+C2,sửa 1 bit tag GCM,"từ chối, không trả bản rõ",500 Không giải mã được: InvalidTag,True
+C3,sửa 1 bit nonce,"từ chối, không trả bản rõ",500 Không giải mã được: InvalidTag,True
+C4,"tráo bản mã của doc 2 sang doc 1 (cùng tenant, cùng DEK, chỉ AAD phân biệt)","từ chối, không trả bản rõ",500 Không giải mã được: InvalidTag,True
+C5,thay DEK của tenant A bằng DEK của tenant B,từ chối,500 Không giải mã được: InvalidTag,True
+C6,"đọc toàn bộ DB bằng superuser: tìm PII rõ, DEK rõ",0 và 0,"0 PII rõ, 0 DEK rõ",True
+C7,nonce GCM trùng nhau,0 trùng,1001 nonce khác nhau / 1001 bản ghi,True
+C8,ép TLS 1.2 tới kong:8443,bắt tay thất bại,từ chối: TLSV1_ALERT_PROTOCOL_VERSION,True
+C9,ép TLS 1.2 tới document-api:8001,bắt tay thất bại,từ chối: UNEXPECTED_EOF_WHILE_READING,True
+C10,ép TLS 1.2 tới vault:8200,bắt tay thất bại,từ chối: TLSV1_ALERT_PROTOCOL_VERSION,True
+C11,ép TLS 1.2 tới opa:8181,bắt tay thất bại,từ chối: SSLV3_ALERT_HANDSHAKE_FAILURE,True
+C12,đăng nhập không gửi code_challenge,từ chối,từ chối,True
+C13,dùng lại refresh token cũ,lần 2 bị từ chối,200 rồi 400,True
+C14,Approval API đổi token không phát cho nó (aud=document-api),STS từ chối,STS từ chối,True

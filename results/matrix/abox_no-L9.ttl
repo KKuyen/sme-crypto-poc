@@ -1,0 +1,4269 @@
+@prefix : <https://example.test/sme-sec#> .
+@prefix d: <https://example.test/abox#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+d:approve a :Endpoint,
+        :PrivilegedEndpoint ;
+    :enforces :FunctionAuthZ,
+        :TokenCheck ;
+    :evidence "approval-api POST /approvals/{id}/approve: CHECK_FUNCTION_ROLE=True, VERIFY_JWT_BACKEND=True" ;
+    :servedBy d:approval-api .
+
+d:ch-approval-api-document-api a :Channel ;
+    :channelFrom d:approval-api ;
+    :channelTo d:document-api ;
+    :crosses d:TB2 ;
+    :evidence "document-api MTLS_INTERNAL=False" .
+
+d:ch-kong-approval-api a :Channel ;
+    :channelFrom d:kong ;
+    :channelTo d:approval-api ;
+    :crosses d:TB2 ;
+    :evidence "approval-api MTLS_INTERNAL=False; kong.yml protocol=http" .
+
+d:ch-kong-document-api a :Channel ;
+    :channelFrom d:kong ;
+    :channelTo d:document-api ;
+    :crosses d:TB2 ;
+    :evidence "document-api MTLS_INTERNAL=False; kong.yml protocol=http" .
+
+d:ch-kong-webhook-receiver a :Channel ;
+    :channelFrom d:kong ;
+    :channelTo d:webhook-receiver ;
+    :crosses d:TB2 ;
+    :evidence "webhook-receiver MTLS_INTERNAL=False; kong.yml protocol=http" .
+
+d:ch-webhook-receiver-document-api a :Channel ;
+    :channelFrom d:webhook-receiver ;
+    :channelTo d:document-api ;
+    :crosses d:TB2 ;
+    :evidence "document-api MTLS_INTERNAL=False" .
+
+d:client-docs-portal a :Client ;
+    :requiresPkce true .
+
+d:client-web-app a :Client ;
+    :requiresPkce true .
+
+d:del-doc a :Endpoint ;
+    :enforces :ObjectAuthZ,
+        :TenantBinding,
+        :TokenCheck ;
+    :evidence "document-api DELETE /docs/{id}: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=True" ;
+    :exposesById :Document ;
+    :readsFrom d:documents ;
+    :servedBy d:document-api .
+
+d:deleg-approval-api a :Delegation ;
+    :delegate d:approval-api ;
+    :delegationTarget d:document-api ;
+    :evidence "TOKEN_EXCHANGE=True, CERT_BOUND_TOKEN=False" ;
+    :usesToken d:token-delegated .
+
+d:doc-1 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-10 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-100 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-1000 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-1001 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-101 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-102 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-103 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-104 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-105 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-106 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-107 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-108 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-109 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-11 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-110 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-111 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-112 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-113 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-114 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-115 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-116 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-117 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-118 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-119 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-12 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-120 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-121 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-122 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-123 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-124 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-125 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-126 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-127 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-128 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-129 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-13 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-130 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-131 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-132 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-133 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-134 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-135 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-136 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-137 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-138 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-139 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-14 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-140 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-141 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-142 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-143 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-144 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-145 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-146 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-147 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-148 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-149 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-15 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-150 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-151 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-152 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-153 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-154 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-155 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-156 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-157 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-158 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-159 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-16 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-160 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-161 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-162 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-163 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-164 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-165 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-166 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-167 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-168 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-169 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-17 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-170 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-171 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-172 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-173 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-174 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-175 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-176 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-177 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-178 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-179 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-18 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-180 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-181 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-182 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-183 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-184 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-185 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-186 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-187 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-188 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-189 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-19 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-190 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-191 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-192 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-193 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-194 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-195 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-196 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-197 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-198 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-199 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-2 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-20 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-200 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-201 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-202 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-203 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-204 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-205 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-206 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-207 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-208 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-209 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-21 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-210 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-211 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-212 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-213 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-214 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-215 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-216 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-217 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-218 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-219 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-22 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-220 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-221 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-222 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-223 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-224 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-225 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-226 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-227 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-228 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-229 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-23 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-230 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-231 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-232 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-233 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-234 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-235 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-236 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-237 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-238 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-239 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-24 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-240 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-241 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-242 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-243 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-244 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-245 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-246 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-247 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-248 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-249 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-25 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-250 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-251 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-252 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-253 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-254 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-255 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-256 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-257 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-258 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-259 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-26 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-260 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-261 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-262 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-263 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-264 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-265 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-266 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-267 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-268 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-269 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-27 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-270 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-271 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-272 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-273 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-274 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-275 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-276 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-277 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-278 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-279 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-28 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-280 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-281 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-282 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-283 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-284 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-285 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-286 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-287 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-288 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-289 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-29 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-290 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-291 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-292 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-293 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-294 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-295 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-296 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-297 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-298 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-299 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-3 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-30 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-300 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-301 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-302 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-303 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-304 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-305 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-306 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-307 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-308 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-309 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-31 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-310 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-311 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-312 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-313 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-314 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-315 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-316 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-317 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-318 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-319 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-32 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-320 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-321 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-322 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-323 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-324 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-325 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-326 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-327 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-328 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-329 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-33 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-330 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-331 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-332 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-333 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-334 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-335 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-336 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-337 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-338 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-339 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-34 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-340 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-341 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-342 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-343 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-344 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-345 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-346 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-347 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-348 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-349 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-35 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-350 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-351 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-352 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-353 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-354 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-355 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-356 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-357 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-358 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-359 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-36 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-360 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-361 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-362 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-363 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-364 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-365 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-366 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-367 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-368 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-369 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-37 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-370 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-371 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-372 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-373 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-374 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-375 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-376 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-377 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-378 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-379 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-38 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-380 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-381 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-382 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-383 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-384 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-385 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-386 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-387 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-388 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-389 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-39 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-390 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-391 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-392 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-393 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-394 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-395 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-396 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-397 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-398 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-399 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-4 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-40 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-400 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-401 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-402 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-403 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-404 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-405 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-406 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-407 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-408 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-409 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-41 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-410 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-411 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-412 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-413 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-414 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-415 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-416 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-417 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-418 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-419 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-42 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-420 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-421 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-422 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-423 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-424 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-425 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-426 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-427 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-428 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-429 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-43 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-430 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-431 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-432 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-433 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-434 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-435 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-436 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-437 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-438 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-439 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-44 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-440 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-441 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-442 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-443 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-444 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-445 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-446 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-447 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-448 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-449 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-45 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-450 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-451 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-452 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-453 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-454 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-455 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-456 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-457 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-458 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-459 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-46 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-460 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-461 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-462 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-463 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-464 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-465 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-466 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-467 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-468 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-469 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-47 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-470 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-471 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-472 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-473 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-474 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-475 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-476 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-477 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-478 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-479 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-48 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-480 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-481 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-482 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-483 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-484 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-485 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-486 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-487 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-488 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-489 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-49 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-490 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-491 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-492 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-493 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-494 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-495 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-496 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-497 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-498 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-499 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-5 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-50 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-500 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-501 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-502 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-503 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-504 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-505 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-506 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-507 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-508 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-509 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-51 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-510 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-511 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-512 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-513 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-514 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-515 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-516 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-517 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-518 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-519 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-52 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-520 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-521 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-522 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-523 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-524 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-525 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-526 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-527 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-528 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-529 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-53 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-530 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-531 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-532 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-533 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-534 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-535 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-536 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-537 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-538 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-539 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-54 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-540 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-541 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-542 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-543 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-544 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-545 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-546 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-547 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-548 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-549 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-55 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-550 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-551 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-552 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-553 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-554 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-555 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-556 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-557 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-558 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-559 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-56 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-560 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-561 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-562 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-563 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-564 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-565 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-566 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-567 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-568 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-569 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-57 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-570 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-571 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-572 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-573 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-574 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-575 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-576 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-577 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-578 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-579 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-58 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-580 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-581 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-582 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-583 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-584 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-585 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-586 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-587 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-588 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-589 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-59 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-590 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-591 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-592 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-593 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-594 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-595 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-596 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-597 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-598 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-599 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-6 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-60 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-600 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-601 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-602 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-603 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-604 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-605 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-606 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-607 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-608 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-609 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-61 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-610 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-611 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-612 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-613 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-614 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-615 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-616 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-617 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-618 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-619 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-62 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-620 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-621 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-622 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-623 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-624 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-625 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-626 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-627 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-628 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-629 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-63 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-630 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-631 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-632 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-633 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-634 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-635 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-636 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-637 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-638 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-639 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-64 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-640 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-641 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-642 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-643 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-644 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-645 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-646 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-647 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-648 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-649 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-65 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-650 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-651 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-652 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-653 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-654 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-655 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-656 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-657 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-658 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-659 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-66 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-660 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-661 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-662 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-663 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-664 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-665 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-666 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-667 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-668 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-669 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-67 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-670 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-671 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-672 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-673 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-674 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-675 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-676 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-677 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-678 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-679 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-68 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-680 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-681 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-682 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-683 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-684 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-685 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-686 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-687 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-688 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-689 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-69 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-690 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-691 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-692 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-693 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-694 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-695 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-696 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-697 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-698 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-699 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-7 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-70 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-700 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-701 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-702 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-703 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-704 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-705 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-706 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-707 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-708 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-709 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-71 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-710 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-711 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-712 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-713 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-714 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-715 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-716 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-717 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-718 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-719 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-72 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-720 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-721 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-722 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-723 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-724 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-725 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-726 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-727 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-728 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-729 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-73 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-730 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-731 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-732 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-733 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-734 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-735 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-736 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-737 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-738 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-739 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-74 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-740 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-741 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-742 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-743 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-744 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-745 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-746 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-747 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-748 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-749 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-75 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-750 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-751 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-752 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-753 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-754 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-755 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-756 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-757 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-758 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-759 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-76 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-760 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-761 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-762 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-763 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-764 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-765 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-766 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-767 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-768 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-769 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-77 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-770 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-771 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-772 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-773 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-774 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-775 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-776 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-777 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-778 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-779 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-78 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-780 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-781 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-782 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-783 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-784 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-785 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-786 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-787 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-788 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-789 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-79 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-790 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-791 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-792 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-793 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-794 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-795 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-796 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-797 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-798 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-799 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-8 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-80 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-800 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-801 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-802 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-803 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-804 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-805 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-806 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-807 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-808 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-809 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-81 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-810 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-811 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-812 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-813 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-814 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-815 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-816 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-817 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-818 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-819 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-82 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-820 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-821 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-822 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-823 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-824 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-825 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-826 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-827 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-828 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-829 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-83 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-830 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-831 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-832 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-833 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-834 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-835 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-836 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-837 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-838 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-839 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-84 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-840 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-841 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-842 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-843 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-844 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-845 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-846 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-847 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-848 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-849 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-85 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-850 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-851 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-852 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-853 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-854 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-855 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-856 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-857 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-858 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-859 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-86 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-860 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-861 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-862 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-863 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-864 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-865 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-866 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-867 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-868 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-869 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-87 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-870 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-871 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-872 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-873 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-874 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-875 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-876 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-877 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-878 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-879 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-88 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-880 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-881 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-882 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-883 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-884 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-885 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-886 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-887 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-888 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-889 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-89 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-890 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-891 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-892 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-893 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-894 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-895 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-896 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-897 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-898 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-899 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-9 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-90 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-900 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-901 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-902 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-903 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-904 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-905 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-906 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-907 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-908 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-909 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-91 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-910 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-911 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-912 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-913 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-914 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-915 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-916 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-917 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-918 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-919 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-92 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-920 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-921 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-922 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-923 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-924 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-925 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-926 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-927 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-928 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-929 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-93 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-930 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-931 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-932 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-933 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-934 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-935 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-936 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-937 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-938 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-939 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-94 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-940 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-941 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-942 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-943 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-944 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-945 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-946 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-947 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-948 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-949 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-95 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-950 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-951 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-952 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-953 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-954 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-955 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-956 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-957 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-958 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-959 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-96 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-960 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-961 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-962 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-963 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-964 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-965 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-966 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-967 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-968 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-969 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-97 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-970 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-971 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-972 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-973 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-974 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-975 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-976 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-977 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-978 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-979 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-98 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-980 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-981 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-982 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-983 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-984 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-985 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-986 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-987 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-988 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-989 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-99 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-990 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-991 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-992 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-993 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-994 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-995 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-996 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-997 a :Document ;
+    :belongsTo d:tenant-b ;
+    :encryptedBy d:dek-tenant-b-1 .
+
+d:doc-998 a :Document ;
+    :belongsTo d:tenant-c ;
+    :encryptedBy d:dek-tenant-c-1 .
+
+d:doc-999 a :Document ;
+    :belongsTo d:tenant-a ;
+    :encryptedBy d:dek-tenant-a-1 .
+
+d:doc-history a :Endpoint ;
+    :enforces :ObjectAuthZ,
+        :TenantBinding,
+        :TokenCheck ;
+    :evidence "document-api GET /docs/{id}/history: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=True" ;
+    :exposesById :Document ;
+    :readsFrom d:documents ;
+    :servedBy d:document-api .
+
+d:doc-meta a :Endpoint ;
+    :enforces :ObjectAuthZ,
+        :TenantBinding,
+        :TokenCheck ;
+    :evidence "document-api GET /internal/docs/{id}/meta: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=True" ;
+    :exposesById :Document ;
+    :readsFrom d:documents ;
+    :servedBy d:document-api .
+
+d:doc-state a :Endpoint ;
+    :enforces :ObjectAuthZ,
+        :TenantBinding,
+        :TokenCheck ;
+    :evidence "document-api PATCH /internal/docs/{id}/state: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=True" ;
+    :exposesById :Document ;
+    :readsFrom d:documents ;
+    :servedBy d:document-api .
+
+d:get-doc a :Endpoint ;
+    :enforces :ObjectAuthZ,
+        :TenantBinding,
+        :TokenCheck ;
+    :evidence "document-api GET /docs/{id}: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=True" ;
+    :exposesById :Document ;
+    :readsFrom d:documents ;
+    :servedBy d:document-api .
+
+d:get-file a :DecryptingEndpoint,
+        :Endpoint ;
+    :enforces :FailClosed,
+        :ObjectAuthZ,
+        :TenantBinding,
+        :TokenCheck ;
+    :evidence "document-api GET /docs/{id}/file: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=True, FAIL_CLOSED_PII=True" ;
+    :exposesById :Document ;
+    :readsFrom d:documents ;
+    :servedBy d:document-api .
+
+d:get-pii a :DecryptingEndpoint,
+        :Endpoint ;
+    :enforces :FailClosed,
+        :ObjectAuthZ,
+        :TenantBinding,
+        :TokenCheck ;
+    :evidence "document-api GET /docs/{id}/pii: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=True, FAIL_CLOSED_PII=True" ;
+    :exposesById :Document ;
+    :readsFrom d:documents ;
+    :servedBy d:document-api .
+
+d:hook a :Endpoint,
+        :WebhookEndpoint ;
+    :enforces :ReplayProtection ;
+    :evidence "webhook-receiver POST /webhooks/partner: WEBHOOK_REPLAY_PROTECT=True" ;
+    :servedBy d:webhook-receiver .
+
+d:jwt-signing-key a :SigningKey ;
+    :enforces :Overlap ;
+    :evidence "JWKS_OVERLAP=True" .
+
+d:keycloak a :IdP .
+
+d:list-docs a :Endpoint,
+        :ListEndpoint ;
+    :enforces :ObjectAuthZ,
+        :TenantBinding,
+        :TokenCheck ;
+    :evidence "document-api GET /docs: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=True" ;
+    :readsFrom d:documents ;
+    :servedBy d:document-api .
+
+d:new-doc a :Endpoint,
+        :ListEndpoint ;
+    :enforces :ObjectAuthZ,
+        :TenantBinding,
+        :TokenCheck ;
+    :evidence "document-api POST /docs: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=True" ;
+    :readsFrom d:documents ;
+    :servedBy d:document-api .
+
+d:opa a :PDP .
+
+d:put-doc a :Endpoint ;
+    :enforces :ObjectAuthZ,
+        :TenantBinding,
+        :TokenCheck ;
+    :evidence "document-api PUT /docs/{id}: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=True" ;
+    :exposesById :Document ;
+    :readsFrom d:documents ;
+    :servedBy d:document-api .
+
+d:put-file a :DecryptingEndpoint,
+        :Endpoint ;
+    :enforces :FailClosed,
+        :ObjectAuthZ,
+        :TenantBinding,
+        :TokenCheck ;
+    :evidence "document-api PUT /docs/{id}/file: CHECK_TENANT=True, CHECK_OWNERSHIP=True, VERIFY_JWT_BACKEND=True, FAIL_CLOSED_PII=True" ;
+    :exposesById :Document ;
+    :readsFrom d:documents ;
+    :servedBy d:document-api .
+
+d:reject a :Endpoint,
+        :PrivilegedEndpoint ;
+    :enforces :FunctionAuthZ,
+        :TokenCheck ;
+    :evidence "approval-api POST /approvals/{id}/reject: CHECK_FUNCTION_ROLE=True, VERIFY_JWT_BACKEND=True" ;
+    :servedBy d:approval-api .
+
+d:reopen a :AdminEndpoint,
+        :Endpoint,
+        :PrivilegedEndpoint ;
+    :enforces :FunctionAuthZ,
+        :StepUp,
+        :TokenCheck ;
+    :evidence "approval-api POST /approvals/{id}/reopen: CHECK_FUNCTION_ROLE=True, REQUIRE_STEP_UP=True, VERIFY_JWT_BACKEND=True" ;
+    :servedBy d:approval-api .
+
+d:verifier-approval-api a :TokenVerifier ;
+    :allowedAlg "ES256" ;
+    :enforcedAt d:approval-api .
+
+d:verifier-document-api a :TokenVerifier ;
+    :allowedAlg "ES256" ;
+    :enforcedAt d:document-api .
+
+d:verifier-kong a :TokenVerifier ;
+    :allowedAlg "ES256" ;
+    :enforcedAt d:kong .
+
+d:workload-cert a :WorkloadCert ;
+    :enforces :AutoRenewal ;
+    :evidence "CERT_AUTO_RENEW=True" .
+
+d:dbrole-app_rls :bypassesRls false ;
+    :evidence "Document API nối DB bằng app_rls, bypass RLS=False, bảng bật RLS=True" .
+
+d:token-delegated a :ExchangedToken ;
+    :audience "document-api" ;
+    :exchangedFrom d:token-user .
+
+d:token-user a :AccessToken ;
+    :audience "approval-api" .
+
+d:vault a :KMS .
+
+d:webhook-receiver a :Workload ;
+    :enforces :Redaction ;
+    :evidence "env LOG_REDACT=True" ;
+    :writesLog "/logs/webhook-receiver.jsonl" .
+
+d:kong a :PEP ;
+    :enforces :RateLimit .
+
+d:pii-kek a :KEK ;
+    :enforces :Versioning ;
+    :evidence "KEY_VERSIONING=True" ;
+    :storedIn d:vault .
+
+d:approval-api a :Workload ;
+    :actsOnBehalfOf d:nguoi-dung ;
+    :enforces :Redaction ;
+    :evidence "env LOG_REDACT=True" ;
+    :writesLog "/logs/approval-api.jsonl" .
+
+d:documents a :DataStore ;
+    :rowLevelSecurity true .
+
+d:document-api a :Workload ;
+    :canDecrypt d:pii-kek ;
+    :connectsAs d:dbrole-app_rls ;
+    :enforces :Redaction ;
+    :evidence "Vault capabilities-self transit/decrypt/pii-kek = ['update']",
+        "env LOG_REDACT=True" ;
+    :needsDecrypt d:pii-kek ;
+    :writesLog "/logs/document-api.jsonl" .
+
+d:dek-tenant-c-1 a :DEK ;
+    :belongsTo d:tenant-c ;
+    :wrappedBy d:pii-kek .
+
+d:dek-tenant-a-1 a :DEK ;
+    :belongsTo d:tenant-a ;
+    :wrappedBy d:pii-kek .
+
+d:dek-tenant-b-1 a :DEK ;
+    :belongsTo d:tenant-b ;
+    :wrappedBy d:pii-kek .
+
+d:tenant-c a :Tenant .
+
+d:tenant-a a :Tenant .
+
+d:tenant-b a :Tenant .
+

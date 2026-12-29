@@ -1,0 +1,34 @@
+{
+ "mode": "no-L2",
+ "triples": 3220,
+ "risks": [
+  {
+   "rule": "L2",
+   "name": "BFLA / thiếu step-up",
+   "topic21": "R2, R1",
+   "test": "A2",
+   "fix": "Kiểm vai trò + trạng thái ở OPA, acr=mfa cho quản trị",
+   "likelihood": 4,
+   "impact": 5,
+   "score": 20,
+   "hits": [
+    {
+     "target": "approve",
+     "evidence": "approval-api POST /approvals/{id}/approve: CHECK_FUNCTION_ROLE=False, VERIFY_JWT_BACKEND=True"
+    },
+    {
+     "target": "reject",
+     "evidence": "approval-api POST /approvals/{id}/reject: CHECK_FUNCTION_ROLE=False, VERIFY_JWT_BACKEND=True"
+    },
+    {
+     "target": "reopen",
+     "evidence": "approval-api POST /approvals/{id}/reopen: CHECK_FUNCTION_ROLE=False, REQUIRE_STEP_UP=False, VERIFY_JWT_BACKEND=True"
+    }
+   ]
+  }
+ ],
+ "shacl": {
+  "conforms": true,
+  "violations": []
+ }
+}

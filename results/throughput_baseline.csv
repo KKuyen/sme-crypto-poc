@@ -1,0 +1,3 @@
+mode,vus,requests,rps,failed_rate,p50,p95,p99
+baseline,16,32876,1643.8,0,9.1,15.13,22.1
+baseline,64,31005,1550.2,0,38.21,63.58,82.34

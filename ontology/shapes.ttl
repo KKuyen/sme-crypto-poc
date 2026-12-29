@@ -1,0 +1,19 @@
+@prefix : <https://example.test/sme-sec#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:DocumentShape a sh:NodeShape ; sh:targetClass :Document ;
+  sh:property [ sh:path :belongsTo ; sh:minCount 1 ; sh:maxCount 1 ; sh:class :Tenant ;
+                sh:message "Mỗi Document thuộc đúng một Tenant" ] ;
+  sh:property [ sh:path :encryptedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "PII phải mã hóa bằng đúng một DEK" ] .
+:DekShape a sh:NodeShape ; sh:targetClass :DEK ;
+  sh:property [ sh:path :wrappedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:class :KEK ; sh:message "Mỗi DEK được một KEK bọc" ] .
+:TokenShape a sh:NodeShape ; sh:targetClass :AccessToken , :ExchangedToken ;
+  sh:property [ sh:path :audience ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "Mỗi token có đúng một aud" ] .
+:VerifierShape a sh:NodeShape ; sh:targetClass :TokenVerifier ;
+  sh:property [ sh:path :allowedAlg ; sh:minCount 1 ; sh:in ( "ES256" ) ;
+                sh:message "Nơi kiểm token phải có allow-list thuật toán, không chứa none" ] .
+:ChannelShape a sh:NodeShape ; sh:targetClass :Channel ;
+  sh:property [ sh:path :protectedBy ; sh:minCount 1 ; sh:message "Kênh vượt ranh giới tin cậy phải có cơ chế mật mã" ] .
+:ClientShape a sh:NodeShape ; sh:targetClass :Client ;
+  sh:property [ sh:path :requiresPkce ; sh:hasValue true ; sh:message "Client đăng nhập bằng trình duyệt phải bắt buộc PKCE" ] .

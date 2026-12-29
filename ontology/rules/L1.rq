@@ -1,0 +1,11 @@
+# name: BOLA
+# topic21: R2
+# test: A1
+# likelihood: 4
+# impact: 5
+# fix: Kiểm chủ sở hữu + tenant ở API và OPA
+PREFIX : <https://example.test/sme-sec#>
+SELECT DISTINCT ?target ?why WHERE {
+  ?target :exposesById ?cls ; :evidence ?why .
+  FILTER NOT EXISTS { ?target :enforces :ObjectAuthZ }
+}

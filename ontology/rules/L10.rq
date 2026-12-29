@@ -1,0 +1,11 @@
+# name: Token bị lộ phát lại được
+# topic21: R3
+# test: A11
+# likelihood: 3
+# impact: 5
+# fix: Token gắn chứng thư (cnf.x5t#S256)
+PREFIX : <https://example.test/sme-sec#>
+SELECT DISTINCT ?target ?why WHERE {
+  ?target a :Delegation ; :usesToken ?t ; :evidence ?why .
+  FILTER NOT EXISTS { ?t :boundTo ?cert }
+}

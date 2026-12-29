@@ -1,0 +1,13 @@
+# name: BFLA / thiếu step-up
+# topic21: R2, R1
+# test: A2
+# likelihood: 4
+# impact: 5
+# fix: Kiểm vai trò + trạng thái ở OPA, acr=mfa cho quản trị
+PREFIX : <https://example.test/sme-sec#>
+SELECT DISTINCT ?target ?why WHERE {
+  ?target a :PrivilegedEndpoint ; :evidence ?why .
+  { FILTER NOT EXISTS { ?target :enforces :FunctionAuthZ } }
+  UNION
+  { ?target a :AdminEndpoint . FILTER NOT EXISTS { ?target :enforces :StepUp } }
+}

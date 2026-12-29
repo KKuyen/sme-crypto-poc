@@ -1,0 +1,4 @@
+mode,run,requests,rps,failed_rate,p50,p95,p99
+mitigated,run1,3601,60.0,0,3.7,7.23,13.54
+mitigated,run2,3600,60.0,0,3.61,6.71,8.97
+mitigated,run3,3601,60.0,0,3.62,6.89,9.16

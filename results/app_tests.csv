@@ -1,0 +1,10 @@
+id,case,expected,observed,passed
+D1,"tạo tài liệu, tải tệp lên rồi tải về",giống hệt bản gốc,giống hệt,True
+D2,đọc thẳng tệp và PII trong DB,chỉ thấy bản mã,chỉ thấy bản mã,True
+D3,sửa 1 bit tệp trong DB rồi tải về,từ chối,"500 Tệp đã bị sửa hoặc hỏng, từ chối trả về: InvalidTag",True
+D4,"tenant khác, đồng nghiệp, đối tác, quản trị mở bản nháp",403 mọi đường,"{'bob': [403, 403, 403, 403], 'binh-manager': [403, 403, 403, 403], 'user-a01': [403, 403, 403, 403], 'partner-a1': [403, 403, 403, 403], 'an-admin': [403, 403, 403, 403]}",True
+D5,duyệt nháp / gửi / tự duyệt / từ chối / gửi lại / duyệt,403 200 403 200 200 200,403 200 403 200 200 200,True
+D6,"sửa tên, thay tệp, xóa tài liệu đã duyệt",409 409 403,409 409 403,True
+D7,exe đổi tên thành pdf / đuôi .exe / quá 10 MB,415 415 413,415 415 413,True
+D8,ứng dụng sửa hoặc xóa lịch sử,không có quyền,"{'u': False, 'd': False}",True
+D9,portal: chưa đăng nhập / thiếu header chống CSRF / Host lạ / state giả,"401 403 403, không tạo phiên","[401, 403, 403] /?loi=dang-nhap",True

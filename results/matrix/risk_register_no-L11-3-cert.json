@@ -1,0 +1,26 @@
+{
+ "mode": "no-L11-3-cert",
+ "triples": 3223,
+ "risks": [
+  {
+   "rule": "L11",
+   "name": "Xoay khóa / lỗi hạ tầng gây gián đoạn hoặc bypass",
+   "topic21": "R10",
+   "test": "A8, A12",
+   "fix": "keyVersion + rewrap, JWKS chồng lấn, tự gia hạn cert, fail-closed",
+   "likelihood": 3,
+   "impact": 4,
+   "score": 12,
+   "hits": [
+    {
+     "target": "workload-cert",
+     "evidence": "CERT_AUTO_RENEW=False"
+    }
+   ]
+  }
+ ],
+ "shacl": {
+  "conforms": true,
+  "violations": []
+ }
+}

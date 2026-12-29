@@ -1,0 +1,11 @@
+# name: Kênh nội bộ không xác thực hai chiều
+# topic21: R4
+# test: A10
+# likelihood: 3
+# impact: 4
+# fix: mTLS bằng cert từ Vault PKI, allow-list SAN
+PREFIX : <https://example.test/sme-sec#>
+SELECT DISTINCT ?target ?why WHERE {
+  ?target a :Channel ; :crosses ?tb ; :evidence ?why .
+  FILTER NOT EXISTS { ?target :protectedBy :MutualTLS }
+}

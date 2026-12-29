@@ -1,0 +1,9 @@
+.env
+config/override.env
+__pycache__/
+.pytest_cache/
+.DS_Store
+# sinh bởi make up, chứa mật khẩu tài khoản mẫu
+keycloak/realm-sme.json
+# log cũ của make matrix, có đường dẫn máy cục bộ
+results/matrix.log

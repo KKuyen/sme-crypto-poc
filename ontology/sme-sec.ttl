@@ -1,0 +1,82 @@
+@prefix : <https://example.test/sme-sec#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.test/sme-sec> a owl:Ontology ;
+  rdfs:label "Ontology an ninh cho Cloud API đa tenant của SME"@vi ;
+  rdfs:comment "Lõi Asset–Threat–Vulnerability–Countermeasure (Herzog 2007, Fenz & Ekelhart 2009); Subject–Object–Operation–Environment theo NIST SP 800-162. Tiên đề: rủi ro tồn tại khi chưa có kiểm soát được chứng minh bằng bằng chứng."@vi .
+
+# --- Lõi kế thừa ---
+:Asset a owl:Class . :Threat a owl:Class . :Vulnerability a owl:Class . :Countermeasure a owl:Class .
+:Subject a owl:Class . :Object a owl:Class . :Operation a owl:Class . :Environment a owl:Class .
+
+# --- Ai ---
+:Principal a owl:Class ; rdfs:subClassOf :Subject .
+:User a owl:Class ; rdfs:subClassOf :Principal .
+:Workload a owl:Class ; rdfs:subClassOf :Principal ; owl:disjointWith :User .
+:Tenant a owl:Class .
+:Credential a owl:Class ; rdfs:subClassOf :Asset .
+:AccessToken a owl:Class ; rdfs:subClassOf :Credential .
+:ExchangedToken a owl:Class ; rdfs:subClassOf :AccessToken .
+:WorkloadCert a owl:Class ; rdfs:subClassOf :Credential .
+# --- Cái gì ---
+:Resource a owl:Class ; rdfs:subClassOf :Asset , :Object .
+:Document a owl:Class ; rdfs:subClassOf :Resource .
+:DataStore a owl:Class ; rdfs:subClassOf :Asset .
+:Key a owl:Class ; rdfs:subClassOf :Asset .
+:DEK a owl:Class ; rdfs:subClassOf :Key .
+:KEK a owl:Class ; rdfs:subClassOf :Key ; owl:disjointWith :DEK .
+:SigningKey a owl:Class ; rdfs:subClassOf :Key .
+# --- Ở đâu ---
+:IdP a owl:Class ; rdfs:subClassOf :Countermeasure .
+:PEP a owl:Class ; rdfs:subClassOf :Countermeasure .
+:PDP a owl:Class ; rdfs:subClassOf :Countermeasure .
+:KMS a owl:Class ; rdfs:subClassOf :Countermeasure .
+:CA a owl:Class ; rdfs:subClassOf :Countermeasure .
+:CryptoMechanism a owl:Class ; rdfs:subClassOf :Countermeasure .
+:Control a owl:Class ; rdfs:subClassOf :Countermeasure .
+:TokenVerifier a owl:Class ; rdfs:subClassOf :PEP .
+:Channel a owl:Class . :TrustBoundary a owl:Class . :Delegation a owl:Class . :Client a owl:Class .
+:Endpoint a owl:Class ; rdfs:subClassOf :Operation .
+:ListEndpoint a owl:Class ; rdfs:subClassOf :Endpoint .
+:PrivilegedEndpoint a owl:Class ; rdfs:subClassOf :Endpoint .
+:AdminEndpoint a owl:Class ; rdfs:subClassOf :PrivilegedEndpoint .
+:WebhookEndpoint a owl:Class ; rdfs:subClassOf :Endpoint .
+:DecryptingEndpoint a owl:Class ; rdfs:subClassOf :Endpoint .
+:Request a owl:Class . :Risk a owl:Class ; rdfs:subClassOf :Vulnerability .
+
+# --- Các kiểm soát được nhắc tới trong luật ---
+:ObjectAuthZ a :Control . :TenantBinding a :Control . :FunctionAuthZ a :Control . :StepUp a :Control .
+:TokenCheck a :Control . :ReplayProtection a :Control . :FailClosed a :Control . :Redaction a :Control .
+:Versioning a :Control . :Overlap a :Control . :AutoRenewal a :Control . :RateLimit a :Control .
+:MutualTLS a :CryptoMechanism .
+
+# --- Quan hệ ---
+:memberOf a owl:ObjectProperty ; rdfs:domain :Principal ; rdfs:range :Tenant .
+:owns a owl:ObjectProperty ; rdfs:domain :Principal ; rdfs:range :Resource .
+:belongsTo a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:range :Tenant .
+:issuedBy a owl:ObjectProperty ; rdfs:domain :Credential .
+:servedBy a owl:ObjectProperty ; rdfs:domain :Endpoint ; rdfs:range :Workload .
+:exposesById a owl:ObjectProperty ; rdfs:domain :Endpoint ; rdfs:range owl:Class .
+:enforces a owl:ObjectProperty ; rdfs:range :Countermeasure .
+:enforcedAt a owl:ObjectProperty .
+:readsFrom a owl:ObjectProperty ; rdfs:range :DataStore .
+:connectsAs a owl:ObjectProperty .
+:encryptedBy a owl:ObjectProperty ; rdfs:range :DEK .
+:wrappedBy a owl:ObjectProperty ; rdfs:domain :DEK ; rdfs:range :KEK .
+:storedIn a owl:ObjectProperty ; rdfs:domain :KEK ; rdfs:range :KMS .
+:canDecrypt a owl:ObjectProperty ; rdfs:domain :Workload ; rdfs:range :KEK .
+:needsDecrypt a owl:ObjectProperty ; rdfs:domain :Workload ; rdfs:range :KEK .
+:crosses a owl:ObjectProperty ; rdfs:domain :Channel ; rdfs:range :TrustBoundary .
+:protectedBy a owl:ObjectProperty ; rdfs:domain :Channel ; rdfs:range :CryptoMechanism .
+:channelFrom a owl:ObjectProperty . :channelTo a owl:ObjectProperty .
+:delegate a owl:ObjectProperty ; rdfs:domain :Delegation ; rdfs:range :Workload .
+:delegationTarget a owl:ObjectProperty ; rdfs:domain :Delegation ; rdfs:range :Workload .
+:usesToken a owl:ObjectProperty ; rdfs:domain :Delegation ; rdfs:range :AccessToken .
+:actsOnBehalfOf a owl:ObjectProperty ; rdfs:domain :Workload ; rdfs:range :Principal .
+:exchangedFrom a owl:ObjectProperty ; rdfs:domain :ExchangedToken ; rdfs:range :AccessToken .
+:boundTo a owl:ObjectProperty ; rdfs:domain :AccessToken ; rdfs:range :WorkloadCert .
+:writesLog a owl:DatatypeProperty ; rdfs:range xsd:string .
+:audience a owl:DatatypeProperty . :allowedAlg a owl:DatatypeProperty . :requiresPkce a owl:DatatypeProperty .
+:rowLevelSecurity a owl:DatatypeProperty . :bypassesRls a owl:DatatypeProperty . :evidence a owl:AnnotationProperty .

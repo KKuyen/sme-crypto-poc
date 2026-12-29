@@ -1,0 +1,34 @@
+{
+ "mode": "no-L7",
+ "triples": 3221,
+ "risks": [
+  {
+   "rule": "L7",
+   "name": "Log lộ token/PII",
+   "topic21": "R6",
+   "test": "A7",
+   "fix": "Allow-list trường + che bí mật",
+   "likelihood": 4,
+   "impact": 4,
+   "score": 16,
+   "hits": [
+    {
+     "target": "approval-api",
+     "evidence": "env LOG_REDACT=False"
+    },
+    {
+     "target": "document-api",
+     "evidence": "env LOG_REDACT=False"
+    },
+    {
+     "target": "webhook-receiver",
+     "evidence": "env LOG_REDACT=False"
+    }
+   ]
+  }
+ ],
+ "shacl": {
+  "conforms": true,
+  "violations": []
+ }
+}

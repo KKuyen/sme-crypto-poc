@@ -1,0 +1,27 @@
+mode,load,container,samples,cpu_mean_pct,cpu_max_pct,mem_max_mib
+baseline,60 req/s,alerter,93,0.1,0.3,11
+baseline,60 req/s,approval-api,93,3.5,11.3,50
+baseline,60 req/s,dashboard,93,0.1,0.4,72
+baseline,60 req/s,document-api,93,13.9,25.1,59
+baseline,60 req/s,edge-agent,93,15.3,47.7,68
+baseline,60 req/s,keycloak,93,1.1,8.4,750
+baseline,60 req/s,kong,93,5.7,13.1,215
+baseline,60 req/s,opa,93,0.0,1.7,23
+baseline,60 req/s,portal,93,3.4,13.7,48
+baseline,60 req/s,postgres,93,2.4,5.9,72
+baseline,60 req/s,vault,93,2.3,9.1,55
+baseline,60 req/s,webhook-receiver,93,3.6,11.0,56
+baseline,60 req/s,TỔNG,93,51.4,,1479
+baseline,vòng kín 16-64 VU,alerter,26,0.8,1.4,14
+baseline,vòng kín 16-64 VU,approval-api,26,2.4,7.1,40
+baseline,vòng kín 16-64 VU,dashboard,26,0.1,0.1,72
+baseline,vòng kín 16-64 VU,document-api,26,121.0,144.1,69
+baseline,vòng kín 16-64 VU,edge-agent,26,16.4,40.0,62
+baseline,vòng kín 16-64 VU,keycloak,26,0.7,2.9,745
+baseline,vòng kín 16-64 VU,kong,26,13.8,21.8,297
+baseline,vòng kín 16-64 VU,opa,26,0.0,0.0,27
+baseline,vòng kín 16-64 VU,portal,26,0.4,5.8,39
+baseline,vòng kín 16-64 VU,postgres,26,17.7,23.7,106
+baseline,vòng kín 16-64 VU,vault,26,5.2,6.8,54
+baseline,vòng kín 16-64 VU,webhook-receiver,26,2.2,7.5,45
+baseline,vòng kín 16-64 VU,TỔNG,26,180.7,,1570

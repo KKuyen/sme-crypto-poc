@@ -1,0 +1,6 @@
+rule,name,runs,missed,mttd_s,min_s,max_s
+R1,"dò BOLA, 5 lần 403/phút",5,0,0.51,0.1,0.79
+R2,webhook replay,5,0,0.38,0.35,0.39
+R3,Vault decrypt từ workload lạ,5,0,0.41,0.35,0.46
+R4,token không hợp lệ,5,0,0.42,0.31,0.46
+R5,quản trị thiếu step-up,5,0,0.35,0.3,0.41

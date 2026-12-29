@@ -1,0 +1,329 @@
+{
+ "mode": "baseline",
+ "triples": 3165,
+ "risks": [
+  {
+   "rule": "L1",
+   "name": "BOLA",
+   "topic21": "R2",
+   "test": "A1",
+   "fix": "Kiểm chủ sở hữu + tenant ở API và OPA",
+   "likelihood": 4,
+   "impact": 5,
+   "score": 20,
+   "hits": [
+    {
+     "target": "del-doc",
+     "evidence": "document-api DELETE /docs/{id}: CHECK_TENANT=False, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "doc-history",
+     "evidence": "document-api GET /docs/{id}/history: CHECK_TENANT=False, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "doc-meta",
+     "evidence": "document-api GET /internal/docs/{id}/meta: CHECK_TENANT=False, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "doc-state",
+     "evidence": "document-api PATCH /internal/docs/{id}/state: CHECK_TENANT=False, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "get-doc",
+     "evidence": "document-api GET /docs/{id}: CHECK_TENANT=False, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "get-file",
+     "evidence": "document-api GET /docs/{id}/file: CHECK_TENANT=False, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=False, FAIL_CLOSED_PII=False"
+    },
+    {
+     "target": "get-pii",
+     "evidence": "document-api GET /docs/{id}/pii: CHECK_TENANT=False, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=False, FAIL_CLOSED_PII=False"
+    },
+    {
+     "target": "put-doc",
+     "evidence": "document-api PUT /docs/{id}: CHECK_TENANT=False, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "put-file",
+     "evidence": "document-api PUT /docs/{id}/file: CHECK_TENANT=False, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=False, FAIL_CLOSED_PII=False"
+    }
+   ]
+  },
+  {
+   "rule": "L2",
+   "name": "BFLA / thiếu step-up",
+   "topic21": "R2, R1",
+   "test": "A2",
+   "fix": "Kiểm vai trò + trạng thái ở OPA, acr=mfa cho quản trị",
+   "likelihood": 4,
+   "impact": 5,
+   "score": 20,
+   "hits": [
+    {
+     "target": "approve",
+     "evidence": "approval-api POST /approvals/{id}/approve: CHECK_FUNCTION_ROLE=False, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "reject",
+     "evidence": "approval-api POST /approvals/{id}/reject: CHECK_FUNCTION_ROLE=False, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "reopen",
+     "evidence": "approval-api POST /approvals/{id}/reopen: CHECK_FUNCTION_ROLE=False, REQUIRE_STEP_UP=False, VERIFY_JWT_BACKEND=False"
+    }
+   ]
+  },
+  {
+   "rule": "L3",
+   "name": "Rò chéo tenant",
+   "topic21": "R7",
+   "test": "A3",
+   "fix": "Gắn tenant vào truy vấn, RLS, tài khoản DB quyền tối thiểu",
+   "likelihood": 4,
+   "impact": 5,
+   "score": 20,
+   "hits": [
+    {
+     "target": "documents",
+     "evidence": "Document API nối DB bằng app_super, bypass RLS=True, bảng bật RLS=True"
+    }
+   ]
+  },
+  {
+   "rule": "L4",
+   "name": "Token không được kiểm đủ",
+   "topic21": "R1",
+   "test": "A4",
+   "fix": "Backend kiểm chữ ký, iss, aud, exp, allow-list alg",
+   "likelihood": 4,
+   "impact": 5,
+   "score": 20,
+   "hits": [
+    {
+     "target": "approve",
+     "evidence": "approval-api POST /approvals/{id}/approve: CHECK_FUNCTION_ROLE=False, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "del-doc",
+     "evidence": "document-api DELETE /docs/{id}: CHECK_TENANT=False, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "doc-history",
+     "evidence": "document-api GET /docs/{id}/history: CHECK_TENANT=False, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "doc-meta",
+     "evidence": "document-api GET /internal/docs/{id}/meta: CHECK_TENANT=False, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "doc-state",
+     "evidence": "document-api PATCH /internal/docs/{id}/state: CHECK_TENANT=False, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "get-doc",
+     "evidence": "document-api GET /docs/{id}: CHECK_TENANT=False, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "get-file",
+     "evidence": "document-api GET /docs/{id}/file: CHECK_TENANT=False, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=False, FAIL_CLOSED_PII=False"
+    },
+    {
+     "target": "get-pii",
+     "evidence": "document-api GET /docs/{id}/pii: CHECK_TENANT=False, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=False, FAIL_CLOSED_PII=False"
+    },
+    {
+     "target": "list-docs",
+     "evidence": "document-api GET /docs: CHECK_TENANT=False, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "new-doc",
+     "evidence": "document-api POST /docs: CHECK_TENANT=False, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "put-doc",
+     "evidence": "document-api PUT /docs/{id}: CHECK_TENANT=False, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "put-file",
+     "evidence": "document-api PUT /docs/{id}/file: CHECK_TENANT=False, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=False, FAIL_CLOSED_PII=False"
+    },
+    {
+     "target": "reject",
+     "evidence": "approval-api POST /approvals/{id}/reject: CHECK_FUNCTION_ROLE=False, VERIFY_JWT_BACKEND=False"
+    },
+    {
+     "target": "reopen",
+     "evidence": "approval-api POST /approvals/{id}/reopen: CHECK_FUNCTION_ROLE=False, REQUIRE_STEP_UP=False, VERIFY_JWT_BACKEND=False"
+    }
+   ]
+  },
+  {
+   "rule": "L5",
+   "name": "Phát lại webhook",
+   "topic21": "R5",
+   "test": "A5",
+   "fix": "Timestamp ±300 s + nonce + idempotency",
+   "likelihood": 4,
+   "impact": 3,
+   "score": 12,
+   "hits": [
+    {
+     "target": "hook",
+     "evidence": "webhook-receiver POST /webhooks/partner: WEBHOOK_REPLAY_PROTECT=False"
+    }
+   ]
+  },
+  {
+   "rule": "L6",
+   "name": "Quyền dùng khóa quá rộng",
+   "topic21": "R6",
+   "test": "A6",
+   "fix": "Vault policy theo workload",
+   "likelihood": 3,
+   "impact": 5,
+   "score": 15,
+   "hits": [
+    {
+     "target": "approval-api",
+     "evidence": "Vault capabilities-self transit/decrypt/pii-kek = ['root']"
+    },
+    {
+     "target": "webhook-receiver",
+     "evidence": "Vault capabilities-self transit/decrypt/pii-kek = ['root']"
+    }
+   ]
+  },
+  {
+   "rule": "L7",
+   "name": "Log lộ token/PII",
+   "topic21": "R6",
+   "test": "A7",
+   "fix": "Allow-list trường + che bí mật",
+   "likelihood": 4,
+   "impact": 4,
+   "score": 16,
+   "hits": [
+    {
+     "target": "approval-api",
+     "evidence": "env LOG_REDACT=False"
+    },
+    {
+     "target": "document-api",
+     "evidence": "env LOG_REDACT=False"
+    },
+    {
+     "target": "webhook-receiver",
+     "evidence": "env LOG_REDACT=False"
+    }
+   ]
+  },
+  {
+   "rule": "L8",
+   "name": "Confused deputy",
+   "topic21": "R4",
+   "test": "A9",
+   "fix": "Token Exchange, aud/scope hẹp, claim act",
+   "likelihood": 3,
+   "impact": 5,
+   "score": 15,
+   "hits": [
+    {
+     "target": "deleg-approval-api",
+     "evidence": "TOKEN_EXCHANGE=False, CERT_BOUND_TOKEN=False"
+    }
+   ]
+  },
+  {
+   "rule": "L9",
+   "name": "Kênh nội bộ không xác thực hai chiều",
+   "topic21": "R4",
+   "test": "A10",
+   "fix": "mTLS bằng cert từ Vault PKI, allow-list SAN",
+   "likelihood": 3,
+   "impact": 4,
+   "score": 12,
+   "hits": [
+    {
+     "target": "ch-approval-api-document-api",
+     "evidence": "document-api MTLS_INTERNAL=False"
+    },
+    {
+     "target": "ch-kong-approval-api",
+     "evidence": "approval-api MTLS_INTERNAL=False; kong.yml protocol=http"
+    },
+    {
+     "target": "ch-kong-document-api",
+     "evidence": "document-api MTLS_INTERNAL=False; kong.yml protocol=http"
+    },
+    {
+     "target": "ch-kong-webhook-receiver",
+     "evidence": "webhook-receiver MTLS_INTERNAL=False; kong.yml protocol=http"
+    },
+    {
+     "target": "ch-webhook-receiver-document-api",
+     "evidence": "document-api MTLS_INTERNAL=False"
+    }
+   ]
+  },
+  {
+   "rule": "L10",
+   "name": "Token bị lộ phát lại được",
+   "topic21": "R3",
+   "test": "A11",
+   "fix": "Token gắn chứng thư (cnf.x5t#S256)",
+   "likelihood": 3,
+   "impact": 5,
+   "score": 15,
+   "hits": [
+    {
+     "target": "deleg-approval-api",
+     "evidence": "TOKEN_EXCHANGE=False, CERT_BOUND_TOKEN=False"
+    }
+   ]
+  },
+  {
+   "rule": "L11",
+   "name": "Xoay khóa / lỗi hạ tầng gây gián đoạn hoặc bypass",
+   "topic21": "R10",
+   "test": "A8, A12",
+   "fix": "keyVersion + rewrap, JWKS chồng lấn, tự gia hạn cert, fail-closed",
+   "likelihood": 3,
+   "impact": 4,
+   "score": 12,
+   "hits": [
+    {
+     "target": "get-file",
+     "evidence": "document-api GET /docs/{id}/file: CHECK_TENANT=False, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=False, FAIL_CLOSED_PII=False"
+    },
+    {
+     "target": "get-pii",
+     "evidence": "document-api GET /docs/{id}/pii: CHECK_TENANT=False, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=False, FAIL_CLOSED_PII=False"
+    },
+    {
+     "target": "jwt-signing-key",
+     "evidence": "JWKS_OVERLAP=False"
+    },
+    {
+     "target": "pii-kek",
+     "evidence": "KEY_VERSIONING=False"
+    },
+    {
+     "target": "put-file",
+     "evidence": "document-api PUT /docs/{id}/file: CHECK_TENANT=False, CHECK_OWNERSHIP=False, VERIFY_JWT_BACKEND=False, FAIL_CLOSED_PII=False"
+    },
+    {
+     "target": "workload-cert",
+     "evidence": "CERT_AUTO_RENEW=False"
+    }
+   ]
+  }
+ ],
+ "shacl": {
+  "conforms": false,
+  "violations": [
+   "Kênh vượt ranh giới tin cậy phải có cơ chế mật mã",
+   "Nơi kiểm token phải có allow-list thuật toán, không chứa none"
+  ]
+ }
+}
